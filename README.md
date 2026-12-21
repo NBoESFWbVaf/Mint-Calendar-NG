@@ -1,11 +1,26 @@
-<div align="center">
+# Mein Kalender-Applet (`calendar-custom@meinapplet.org`)
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+Ein modernes Cinnamon-Kalender-Applet für **Linux Mint (21 – 27)** auf Basis von `calendar@cinnamon.org` mit integriertem Wetter (DWD / Bright Sky & Open-Meteo, ohne API-Key), eigenem SVG-Iconset, 24-Stunden-Vorschau, tabellarischer 5-Tage-Vorhersage, flexiblen Spalten-Layouts und voller Unterstützung für **EDS** sowie **Clockenstein** (Linux Mint 27).
 
-  <h1>Built with AI Studio</h2>
+## Installation (nur das Cinnamon-Applet klonen)
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+Mit `git sparse-checkout` lädst du ausschließlich den fertigen Ordner `calendar-custom@meinapplet.org/` herunter – ohne die Web-Vorschau-Dateien:
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+```bash
+git clone --filter=blob:none --no-checkout <REPO-URL> cinnamon-calendar-applet
+cd cinnamon-calendar-applet
+git sparse-checkout set calendar-custom@meinapplet.org
+git checkout
+mkdir -p ~/.local/share/cinnamon/applets
+cp -r calendar-custom@meinapplet.org ~/.local/share/cinnamon/applets/
+```
 
-</div>
+Anschließend:
+1. **Systemeinstellungen → Applets** öffnen und **Mein Kalender-Applet** (`calendar-custom@meinapplet.org`) aktivieren.
+2. Bei einem Update Cinnamon mit `Alt + F2` → `r` → `Enter` neu laden.
+
+## Funktionen
+
+- **Kalender & Terminliste:** Monatskalender mit Kalenderwochen, Terminpunkten, relativen Datumsangaben (*Heute*, *Morgen*, *Übermorgen*, *Gestern*, *Vorgestern*), Termin-Zähler, „+ Termin“-Schaltfläche und direktem Start der Kalender-App (Clockenstein, GNOME Kalender, Evolution, Thunderbird).
+- **Integriertes Wetter:** Kombinierte Taskleisten-Anzeige (links oder rechts vom Datum), 3. Wetter-Spalte oder Vollbreiten-Banner, 24-Stunden-Vorschau, tabellarische 5-Tage-Vorhersage sowie tagesaktuelle Prognose direkt im Terminlisten-Kopf.
+- **System-Farbschema & Einstellungen:** Übernimmt automatisch System-Akzentfarbe und Hell-/Dunkel-Modus des aktiven Linux-Mint-Themes; übersichtliche Einstellungen in 3 Reitern (*Allgemein*, *Datum & Kürzel*, *Wetter*) inkl. Scroll-Fix für Linux Mint 22.3+.

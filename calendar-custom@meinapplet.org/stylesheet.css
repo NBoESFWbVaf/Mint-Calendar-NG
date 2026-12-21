@@ -1,0 +1,1141 @@
+/* Mein Kalender-Applet (calendar-custom@meinapplet.org) — v1.6.7
+ * Dual-Theme Stylesheet (System / Hell / Dunkel, übernimmt Eckenradius & Farben des aktiven Themes)
+ */
+
+.custom-cal-panel-weather {
+    spacing: 5px;
+}
+
+.custom-cal-panel-sep {
+    padding: 0 5px;
+    opacity: 0.55;
+}
+
+.custom-cal-popup {
+    padding: 0;
+}
+
+.custom-cal-root-box {
+    spacing: 0;
+    padding: 0;
+}
+
+.custom-cal-main-box {
+    spacing: 0;
+    padding: 0;
+}
+
+.custom-cal-pane-divider {
+    width: 1px;
+}
+
+.custom-cal-pane-divider-horizontal {
+    height: 1px;
+}
+
+/* --- Linke Spalte: Terminliste (EventList) --- */
+.custom-cal-events-pane {
+    width: 500px;
+    padding: 16px 20px;
+}
+
+.custom-cal-events-header {
+    padding-bottom: 12px;
+    margin-bottom: 8px;
+    spacing: 6px;
+}
+
+.custom-cal-events-header-row {
+    spacing: 10px;
+}
+
+.custom-cal-events-day-weather-sep {
+    height: 1px;
+    margin: 2px 0;
+}
+
+.custom-cal-events-day-weather {
+    spacing: 8px;
+    padding-top: 0;
+    margin-top: 0;
+}
+
+.custom-cal-events-day-weather-cond {
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.custom-cal-events-day-weather-precip {
+    font-family: "JetBrains Mono", "Liberation Mono", "Noto Sans Mono", "Ubuntu Mono", monospace;
+    font-size: 12px;
+    padding-left: 6px;
+}
+
+.custom-cal-events-day-weather-temps {
+    font-family: "JetBrains Mono", "Liberation Mono", "Noto Sans Mono", "Ubuntu Mono", monospace;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.custom-cal-events-date-label {
+    font-size: 20px;
+    font-weight: bold;
+}
+
+.custom-cal-events-count-label {
+    font-size: 12px;
+    padding-bottom: 2px;
+}
+
+.custom-cal-add-event-btn {
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.custom-cal-add-event-inner {
+    spacing: 4px;
+}
+
+.custom-cal-events-scrollbox {
+    max-height: 340px;
+}
+
+.custom-cal-stacked .custom-cal-events-scrollbox {
+    max-height: 220px;
+}
+
+.custom-cal-stacked .custom-cal-no-events-box {
+    padding: 12px 8px;
+}
+
+.custom-cal-events-container {
+    spacing: 2px;
+}
+
+.custom-cal-event-separator {
+    height: 1px;
+    margin: 4px 0;
+}
+
+.custom-cal-event-row {
+    padding: 8px 8px;
+    border-radius: 2px;
+}
+
+.custom-cal-event-top-row {
+    spacing: 8px;
+}
+
+.custom-cal-event-meta-left {
+    spacing: 6px;
+}
+
+.custom-cal-event-color-marker {
+    width: 8px;
+    height: 8px;
+    border-radius: 1px;
+}
+
+.custom-cal-event-time {
+    font-family: "JetBrains Mono", "Liberation Mono", "Noto Sans Mono", "Ubuntu Mono", monospace;
+    font-size: 11px;
+}
+
+.custom-cal-event-time-present {
+    font-family: "JetBrains Mono", "Liberation Mono", "Noto Sans Mono", "Ubuntu Mono", monospace;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.custom-cal-event-calendar-name {
+    font-size: 11px;
+}
+
+.custom-cal-event-countdown {
+    font-size: 11px;
+    font-weight: 500;
+}
+
+.custom-cal-event-summary {
+    font-size: 14px;
+    font-weight: 500;
+    padding-left: 14px;
+    padding-top: 3px;
+}
+
+.custom-cal-no-events-box {
+    padding: 20px 8px;
+    spacing: 4px;
+}
+
+.custom-cal-no-events-button {
+    margin-top: 10px;
+    padding: 7px 14px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.custom-cal-no-events-btn-inner {
+    spacing: 6px;
+}
+
+.custom-cal-no-events-title {
+    font-size: 14px;
+    font-weight: bold;
+    text-align: center;
+}
+
+.custom-cal-no-events-sub {
+    font-size: 12px;
+    text-align: center;
+    padding-top: 2px;
+    max-width: 280px;
+}
+
+/* --- Rechte Spalte: Monatskalender (CalendarGrid) --- */
+.custom-cal-grid-pane {
+    width: 400px;
+    padding: 12px 20px 16px 20px;
+}
+
+.custom-cal-home-button,
+.custom-cal-home-button-enabled {
+    padding: 4px 8px;
+    border-radius: 2px;
+    margin-bottom: 8px;
+}
+
+.custom-cal-today-weekday {
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.custom-cal-today-date {
+    font-size: 20px;
+    font-weight: bold;
+    padding-top: 1px;
+}
+
+.custom-cal-jump-today {
+    font-size: 12px;
+    font-weight: 500;
+}
+
+/* Navigation Header: « ‹  Dezember 2026  › » */
+.custom-cal-nav-bar {
+    padding: 2px 2px 10px 2px;
+    spacing: 4px;
+}
+
+.custom-cal-nav-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 2px;
+    font-size: 15px;
+    font-weight: bold;
+}
+
+.custom-cal-month-label {
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.custom-cal-year-label {
+    font-size: 14px;
+    font-weight: 500;
+    padding-left: 5px;
+}
+
+/* Kalendertabelle */
+.custom-cal-table {
+    spacing-rows: 3px;
+    spacing-columns: 3px;
+}
+
+.custom-cal-weekday-heading-cell {
+    width: 38px;
+    height: 26px;
+}
+
+.custom-cal-weekday-heading {
+    font-size: 12px;
+    font-weight: 600;
+    text-align: center;
+}
+
+.custom-cal-kw-heading-cell {
+    width: 32px;
+    height: 26px;
+    padding-right: 6px;
+}
+
+.custom-cal-kw-heading {
+    font-size: 11px;
+    font-weight: 600;
+    text-align: center;
+}
+
+.custom-cal-week-number-cell {
+    width: 32px;
+    height: 38px;
+    padding-right: 6px;
+}
+
+.custom-cal-week-number {
+    font-family: "JetBrains Mono", "Liberation Mono", "Noto Sans Mono", "Ubuntu Mono", monospace;
+    font-size: 11px;
+    padding-bottom: 4px;
+    text-align: center;
+}
+
+/* Tageszellen */
+.custom-cal-day-cell {
+    width: 38px;
+    height: 38px;
+}
+
+.custom-cal-day-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 2px;
+    font-size: 13px;
+    font-weight: 500;
+    padding-bottom: 4px;
+    text-align: center;
+}
+
+/* Sichtbare Terminpunkte unter der Tageszahl */
+.custom-cal-dot-row {
+    spacing: 2px;
+    padding-bottom: 4px;
+}
+
+.custom-cal-event-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 3px;
+}
+
+/* Dezente Fußzeile */
+.custom-cal-footer {
+    padding-top: 10px;
+    margin-top: 10px;
+}
+
+.custom-cal-footer-text {
+    font-size: 11px;
+}
+
+/* --- Integriertes Wetter (Banner & 3. Spalte, vergrößerte Typografie, 24h & Tabelle) --- */
+.custom-cal-weather-banner {
+    padding: 14px 20px;
+    spacing: 10px;
+}
+
+.custom-cal-weather-column {
+    width: 400px;
+    padding: 16px 20px;
+    spacing: 10px;
+}
+
+.custom-cal-weather-banner-row {
+    spacing: 16px;
+}
+
+.custom-cal-weather-current-box {
+    spacing: 12px;
+}
+
+.custom-cal-weather-headline-row {
+    spacing: 10px;
+}
+
+.custom-cal-weather-temp-main {
+    font-family: "JetBrains Mono", "Liberation Mono", "Noto Sans Mono", "Ubuntu Mono", monospace;
+    font-size: 24px;
+    font-weight: bold;
+}
+
+.custom-cal-weather-temp-hero {
+    font-family: "JetBrains Mono", "Liberation Mono", "Noto Sans Mono", "Ubuntu Mono", monospace;
+    font-size: 30px;
+    font-weight: bold;
+}
+
+.custom-cal-weather-condition {
+    font-size: 14px;
+    font-weight: 600;
+    padding-bottom: 2px;
+}
+
+.custom-cal-weather-meta {
+    font-size: 13px;
+}
+
+.custom-cal-weather-meta-mono {
+    font-family: "JetBrains Mono", "Liberation Mono", "Noto Sans Mono", "Ubuntu Mono", monospace;
+    font-size: 13px;
+}
+
+.custom-cal-weather-ctrl-row {
+    spacing: 6px;
+}
+
+.custom-cal-weather-tab {
+    padding: 4px 10px;
+    border-radius: 3px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.custom-cal-weather-refresh-btn {
+    padding: 5px 6px;
+    border-radius: 3px;
+}
+
+.custom-cal-weather-hourly-wrap {
+    spacing: 6px;
+}
+
+.custom-cal-weather-hourly-nav {
+    spacing: 4px;
+}
+
+.custom-cal-weather-pager-btn {
+    width: 26px;
+    height: 24px;
+    padding: 0;
+    border-radius: 3px;
+    font-size: 18px;
+    font-weight: bold;
+    text-align: center;
+}
+
+.custom-cal-weather-strip {
+    spacing: 6px;
+}
+
+.custom-cal-weather-strip-item {
+    padding: 8px 8px;
+    border-radius: 5px;
+}
+
+.custom-cal-weather-strip-inner {
+    spacing: 4px;
+}
+
+.custom-cal-weather-strip-label {
+    font-family: "JetBrains Mono", "Liberation Mono", "Noto Sans Mono", "Ubuntu Mono", monospace;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.custom-cal-weather-strip-temp {
+    font-family: "JetBrains Mono", "Liberation Mono", "Noto Sans Mono", "Ubuntu Mono", monospace;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.custom-cal-weather-strip-precip {
+    font-family: "JetBrains Mono", "Liberation Mono", "Noto Sans Mono", "Ubuntu Mono", monospace;
+    font-size: 11px;
+}
+
+.custom-cal-weather-col-header {
+    padding-bottom: 10px;
+    spacing: 8px;
+}
+
+.custom-cal-weather-col-hero {
+    spacing: 12px;
+    padding: 4px 0;
+}
+
+.custom-cal-weather-col-section {
+    padding-top: 10px;
+    spacing: 6px;
+}
+
+.custom-cal-weather-section-title {
+    font-size: 12px;
+    font-weight: bold;
+    padding-bottom: 2px;
+}
+
+.custom-cal-weather-table {
+    spacing: 0;
+}
+
+.custom-cal-weather-table-header {
+    padding: 2px 2px 6px 2px;
+    spacing: 6px;
+}
+
+.custom-cal-weather-row-sep {
+    height: 1px;
+}
+
+.custom-cal-weather-th {
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.custom-cal-weather-col-day-wide {
+    width: 132px;
+    text-align: left;
+}
+
+.custom-cal-weather-col-icon {
+    width: 52px;
+    text-align: center;
+}
+
+.custom-cal-weather-col-precip {
+    width: 48px;
+    text-align: right;
+}
+
+.custom-cal-weather-col-temps {
+    width: 74px;
+    text-align: right;
+}
+
+.custom-cal-weather-cond-cell {
+    spacing: 8px;
+}
+
+.custom-cal-weather-day-row {
+    padding: 6px 2px;
+    spacing: 6px;
+    border-radius: 2px;
+}
+
+.custom-cal-weather-day-name {
+    font-size: 13px;
+    font-weight: 600;
+    text-align: left;
+}
+
+.custom-cal-weather-day-cond {
+    font-size: 13px;
+    text-align: left;
+}
+
+.custom-cal-weather-day-precip {
+    font-family: "JetBrains Mono", "Liberation Mono", "Noto Sans Mono", "Ubuntu Mono", monospace;
+    font-size: 12px;
+    text-align: right;
+}
+
+.custom-cal-weather-day-temps {
+    font-family: "JetBrains Mono", "Liberation Mono", "Noto Sans Mono", "Ubuntu Mono", monospace;
+    font-size: 13px;
+    font-weight: bold;
+    text-align: right;
+}
+
+.custom-cal-weather-alert-bar {
+    padding: 6px 10px;
+    border-radius: 3px;
+    spacing: 8px;
+}
+
+.custom-cal-weather-alert-text {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* === Light Mode (custom-cal-light) === */
+.custom-cal-popup.custom-cal-light {
+    background-color: #F7F7F7;
+    border: 1px solid #DCDCDC;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14);
+}
+
+.custom-cal-light .custom-cal-pane-divider,
+.custom-cal-light .custom-cal-pane-divider-horizontal {
+    background-color: rgba(0, 0, 0, 0.10);
+}
+
+.custom-cal-light .custom-cal-events-header {
+    border-bottom: 1px solid rgba(0, 0, 0, 0.10);
+}
+
+.custom-cal-light .custom-cal-events-date-label {
+    color: #1E1E1E;
+}
+
+.custom-cal-light .custom-cal-events-date-label:hover {
+    color: #2F6A23;
+}
+
+.custom-cal-light .custom-cal-events-count-label {
+    color: rgba(30, 30, 30, 0.64);
+}
+
+.custom-cal-light .custom-cal-event-separator {
+    background-color: rgba(0, 0, 0, 0.10);
+}
+
+.custom-cal-light .custom-cal-event-row:hover {
+    background-color: rgba(0, 0, 0, 0.06);
+}
+
+.custom-cal-light .custom-cal-event-row-past .custom-cal-event-summary,
+.custom-cal-light .custom-cal-event-row-past .custom-cal-event-time {
+    color: rgba(30, 30, 30, 0.46);
+}
+
+.custom-cal-light .custom-cal-event-time {
+    color: rgba(30, 30, 30, 0.64);
+}
+
+.custom-cal-light .custom-cal-event-time-present {
+    color: #2F6A23;
+}
+
+.custom-cal-light .custom-cal-event-countdown {
+    color: rgba(30, 30, 30, 0.64);
+}
+
+.custom-cal-light .custom-cal-event-countdown-current,
+.custom-cal-light .custom-cal-event-countdown:current {
+    color: #2F6A23;
+}
+
+.custom-cal-light .custom-cal-event-countdown-imminent,
+.custom-cal-light .custom-cal-event-countdown:imminent {
+    color: #B45309;
+}
+
+.custom-cal-light .custom-cal-event-calendar-name {
+    color: rgba(30, 30, 30, 0.46);
+}
+
+.custom-cal-light .custom-cal-event-summary {
+    color: #1E1E1E;
+}
+
+.custom-cal-light .custom-cal-add-event-btn {
+    color: #2F6A23;
+}
+
+.custom-cal-light .custom-cal-add-event-btn:hover {
+    background-color: rgba(78, 154, 63, 0.14);
+}
+
+.custom-cal-light .custom-cal-no-events-button {
+    color: #1E1E1E;
+    border: 1px solid rgba(0, 0, 0, 0.10);
+    background-color: rgba(0, 0, 0, 0.02);
+}
+
+.custom-cal-light .custom-cal-no-events-button:hover {
+    background-color: rgba(0, 0, 0, 0.06);
+}
+
+.custom-cal-light .custom-cal-no-events-title {
+    color: #1E1E1E;
+}
+
+.custom-cal-light .custom-cal-no-events-sub {
+    color: rgba(30, 30, 30, 0.64);
+}
+
+.custom-cal-light .custom-cal-home-button-enabled:hover {
+    background-color: rgba(0, 0, 0, 0.06);
+}
+
+.custom-cal-light .custom-cal-today-weekday {
+    color: rgba(30, 30, 30, 0.64);
+}
+
+.custom-cal-light .custom-cal-today-date {
+    color: #1E1E1E;
+}
+
+.custom-cal-light .custom-cal-jump-today {
+    color: #2F6A23;
+}
+
+.custom-cal-light .custom-cal-nav-btn {
+    color: rgba(30, 30, 30, 0.64);
+}
+
+.custom-cal-light .custom-cal-nav-btn:hover {
+    background-color: rgba(0, 0, 0, 0.06);
+    color: #1E1E1E;
+}
+
+.custom-cal-light .custom-cal-month-label {
+    color: #1E1E1E;
+}
+
+.custom-cal-light .custom-cal-year-label {
+    color: rgba(30, 30, 30, 0.64);
+}
+
+.custom-cal-light .custom-cal-weekday-heading {
+    color: rgba(30, 30, 30, 0.64);
+}
+
+.custom-cal-light .custom-cal-kw-heading-cell,
+.custom-cal-light .custom-cal-week-number-cell {
+    border-right: 1px solid rgba(0, 0, 0, 0.10);
+}
+
+.custom-cal-light .custom-cal-kw-heading,
+.custom-cal-light .custom-cal-week-number {
+    color: rgba(30, 30, 30, 0.46);
+}
+
+.custom-cal-light .custom-cal-day-btn {
+    color: #1E1E1E;
+}
+
+.custom-cal-light .custom-cal-day-btn:hover {
+    background-color: rgba(0, 0, 0, 0.06);
+}
+
+.custom-cal-light .custom-cal-day-weekend {
+    color: rgba(30, 30, 30, 0.64);
+}
+
+.custom-cal-light .custom-cal-day-other-month {
+    color: rgba(30, 30, 30, 0.28);
+}
+
+.custom-cal-light .custom-cal-day-today {
+    background-color: rgba(78, 154, 63, 0.14);
+    color: #2F6A23;
+    font-weight: bold;
+}
+
+.custom-cal-light .custom-cal-day-today:hover {
+    background-color: rgba(78, 154, 63, 0.14);
+}
+
+.custom-cal-light .custom-cal-day-selected {
+    background-color: #4E9A3F;
+    color: #FFFFFF;
+    font-weight: bold;
+}
+
+.custom-cal-light .custom-cal-day-selected:hover {
+    background-color: #4E9A3F;
+}
+
+.custom-cal-light .custom-cal-day-today-selected {
+    background-color: #4E9A3F;
+    color: #FFFFFF;
+    font-weight: bold;
+}
+
+.custom-cal-light .custom-cal-day-today-selected:hover {
+    background-color: #438736;
+}
+
+.custom-cal-light .custom-cal-footer {
+    border-top: 1px solid rgba(0, 0, 0, 0.10);
+}
+
+.custom-cal-light .custom-cal-footer-text {
+    color: rgba(30, 30, 30, 0.46);
+}
+
+/* --- Wetter (Variante A Banner, Variante B 3. Spalte, Variante C Terminliste) --- */
+.custom-cal-light .custom-cal-weather-temp-main,
+.custom-cal-light .custom-cal-weather-temp-hero,
+.custom-cal-light .custom-cal-weather-hero-icon,
+.custom-cal-light .custom-cal-weather-strip-temp,
+.custom-cal-light .custom-cal-weather-day-name,
+.custom-cal-light .custom-cal-weather-day-temps,
+.custom-cal-light .custom-cal-events-day-weather-temps {
+    color: #1E1E1E;
+}
+
+.custom-cal-light .custom-cal-weather-condition,
+.custom-cal-light .custom-cal-weather-meta,
+.custom-cal-light .custom-cal-weather-meta-mono,
+.custom-cal-light .custom-cal-weather-strip-label,
+.custom-cal-light .custom-cal-weather-section-title,
+.custom-cal-light .custom-cal-weather-day-cond,
+.custom-cal-light .custom-cal-weather-th,
+.custom-cal-light .custom-cal-events-day-weather,
+.custom-cal-light .custom-cal-events-day-weather-cond {
+    color: rgba(30, 30, 30, 0.64);
+}
+
+.custom-cal-light .custom-cal-weather-day-precip,
+.custom-cal-light .custom-cal-weather-strip-precip,
+.custom-cal-light .custom-cal-events-day-weather-precip {
+    color: #2563EB;
+}
+
+.custom-cal-light .custom-cal-weather-tab,
+.custom-cal-light .custom-cal-weather-refresh-btn {
+    color: rgba(30, 30, 30, 0.64);
+}
+
+.custom-cal-light .custom-cal-weather-pager-btn {
+    color: #1E1E1E;
+    background-color: rgba(0, 0, 0, 0.04);
+    border: 1px solid rgba(0, 0, 0, 0.10);
+}
+
+.custom-cal-light .custom-cal-weather-strip-item {
+    background-color: rgba(0, 0, 0, 0.025);
+    border: 1px solid rgba(0, 0, 0, 0.10);
+}
+
+.custom-cal-light .custom-cal-weather-tab:hover,
+.custom-cal-light .custom-cal-weather-pager-btn:hover,
+.custom-cal-light .custom-cal-weather-refresh-btn:hover,
+.custom-cal-light .custom-cal-weather-strip-item:hover,
+.custom-cal-light .custom-cal-weather-day-row:hover {
+    background-color: rgba(0, 0, 0, 0.06);
+    color: #1E1E1E;
+}
+
+.custom-cal-light .custom-cal-weather-pager-disabled,
+.custom-cal-light .custom-cal-weather-pager-disabled:hover {
+    color: rgba(30, 30, 30, 0.28);
+    background-color: transparent;
+    border: 1px solid transparent;
+}
+
+.custom-cal-light .custom-cal-weather-tab-active {
+    background-color: rgba(0, 0, 0, 0.06);
+    color: #1E1E1E;
+    font-weight: bold;
+}
+
+.custom-cal-light .custom-cal-weather-strip-selected,
+.custom-cal-light .custom-cal-weather-day-row-selected {
+    background-color: rgba(78, 154, 63, 0.14);
+}
+
+.custom-cal-light .custom-cal-weather-col-header {
+    border-bottom: 1px solid rgba(0, 0, 0, 0.10);
+}
+
+.custom-cal-light .custom-cal-weather-col-section {
+    border-top: 1px solid rgba(0, 0, 0, 0.10);
+}
+
+.custom-cal-light .custom-cal-weather-row-sep,
+.custom-cal-light .custom-cal-events-day-weather-sep {
+    background-color: rgba(0, 0, 0, 0.10);
+}
+
+.custom-cal-light .custom-cal-weather-alert-bar {
+    background-color: rgba(217, 119, 6, 0.12);
+    border: 1px solid rgba(180, 83, 9, 0.28);
+    color: #B45309;
+}
+
+.custom-cal-light .custom-cal-weather-alert-text {
+    color: #B45309;
+}
+
+/* === Dark Mode (custom-cal-dark) === */
+.custom-cal-popup.custom-cal-dark {
+    background-color: #2F2F2F;
+    border: 1px solid #464646;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+}
+
+.custom-cal-dark .custom-cal-pane-divider,
+.custom-cal-dark .custom-cal-pane-divider-horizontal {
+    background-color: rgba(255, 255, 255, 0.11);
+}
+
+.custom-cal-dark .custom-cal-events-header {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.11);
+}
+
+.custom-cal-dark .custom-cal-events-date-label {
+    color: #F0F0F0;
+}
+
+.custom-cal-dark .custom-cal-events-date-label:hover {
+    color: #8EE07D;
+}
+
+.custom-cal-dark .custom-cal-events-count-label {
+    color: rgba(240, 240, 240, 0.68);
+}
+
+.custom-cal-dark .custom-cal-event-separator {
+    background-color: rgba(255, 255, 255, 0.11);
+}
+
+.custom-cal-dark .custom-cal-event-row:hover {
+    background-color: rgba(255, 255, 255, 0.09);
+}
+
+.custom-cal-dark .custom-cal-event-row-past .custom-cal-event-summary,
+.custom-cal-dark .custom-cal-event-row-past .custom-cal-event-time {
+    color: rgba(240, 240, 240, 0.46);
+}
+
+.custom-cal-dark .custom-cal-event-time {
+    color: rgba(240, 240, 240, 0.68);
+}
+
+.custom-cal-dark .custom-cal-event-time-present {
+    color: #8EE07D;
+}
+
+.custom-cal-dark .custom-cal-event-countdown {
+    color: rgba(240, 240, 240, 0.68);
+}
+
+.custom-cal-dark .custom-cal-event-countdown-current,
+.custom-cal-dark .custom-cal-event-countdown:current {
+    color: #8EE07D;
+}
+
+.custom-cal-dark .custom-cal-event-countdown-imminent,
+.custom-cal-dark .custom-cal-event-countdown:imminent {
+    color: #FBBF24;
+}
+
+.custom-cal-dark .custom-cal-event-calendar-name {
+    color: rgba(240, 240, 240, 0.46);
+}
+
+.custom-cal-dark .custom-cal-event-summary {
+    color: #F0F0F0;
+}
+
+.custom-cal-dark .custom-cal-add-event-btn {
+    color: #8EE07D;
+}
+
+.custom-cal-dark .custom-cal-add-event-btn:hover {
+    background-color: rgba(111, 191, 94, 0.20);
+}
+
+.custom-cal-dark .custom-cal-no-events-button {
+    color: #F0F0F0;
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    background-color: rgba(255, 255, 255, 0.03);
+}
+
+.custom-cal-dark .custom-cal-no-events-button:hover {
+    background-color: rgba(255, 255, 255, 0.09);
+}
+
+.custom-cal-dark .custom-cal-no-events-title {
+    color: #F0F0F0;
+}
+
+.custom-cal-dark .custom-cal-no-events-sub {
+    color: rgba(240, 240, 240, 0.68);
+}
+
+.custom-cal-dark .custom-cal-home-button-enabled:hover {
+    background-color: rgba(255, 255, 255, 0.09);
+}
+
+.custom-cal-dark .custom-cal-today-weekday {
+    color: rgba(240, 240, 240, 0.68);
+}
+
+.custom-cal-dark .custom-cal-today-date {
+    color: #F0F0F0;
+}
+
+.custom-cal-dark .custom-cal-jump-today {
+    color: #8EE07D;
+}
+
+.custom-cal-dark .custom-cal-nav-btn {
+    color: rgba(240, 240, 240, 0.68);
+}
+
+.custom-cal-dark .custom-cal-nav-btn:hover {
+    background-color: rgba(255, 255, 255, 0.09);
+    color: #F0F0F0;
+}
+
+.custom-cal-dark .custom-cal-month-label {
+    color: #F0F0F0;
+}
+
+.custom-cal-dark .custom-cal-year-label {
+    color: rgba(240, 240, 240, 0.68);
+}
+
+.custom-cal-dark .custom-cal-weekday-heading {
+    color: rgba(240, 240, 240, 0.68);
+}
+
+.custom-cal-dark .custom-cal-kw-heading-cell,
+.custom-cal-dark .custom-cal-week-number-cell {
+    border-right: 1px solid rgba(255, 255, 255, 0.11);
+}
+
+.custom-cal-dark .custom-cal-kw-heading,
+.custom-cal-dark .custom-cal-week-number {
+    color: rgba(240, 240, 240, 0.46);
+}
+
+.custom-cal-dark .custom-cal-day-btn {
+    color: #F0F0F0;
+}
+
+.custom-cal-dark .custom-cal-day-btn:hover {
+    background-color: rgba(255, 255, 255, 0.09);
+}
+
+.custom-cal-dark .custom-cal-day-weekend {
+    color: rgba(240, 240, 240, 0.68);
+}
+
+.custom-cal-dark .custom-cal-day-other-month {
+    color: rgba(240, 240, 240, 0.28);
+}
+
+.custom-cal-dark .custom-cal-day-today {
+    background-color: rgba(111, 191, 94, 0.20);
+    color: #8EE07D;
+    font-weight: bold;
+}
+
+.custom-cal-dark .custom-cal-day-today:hover {
+    background-color: rgba(111, 191, 94, 0.20);
+}
+
+.custom-cal-dark .custom-cal-day-selected {
+    background-color: #58A848;
+    color: #0F140E;
+    font-weight: bold;
+}
+
+.custom-cal-dark .custom-cal-day-selected:hover {
+    background-color: #58A848;
+}
+
+.custom-cal-dark .custom-cal-day-today-selected {
+    background-color: #58A848;
+    color: #0F140E;
+    font-weight: bold;
+}
+
+.custom-cal-dark .custom-cal-day-today-selected:hover {
+    background-color: #66B855;
+}
+
+.custom-cal-dark .custom-cal-footer {
+    border-top: 1px solid rgba(255, 255, 255, 0.11);
+}
+
+.custom-cal-dark .custom-cal-footer-text {
+    color: rgba(240, 240, 240, 0.46);
+}
+
+/* --- Wetter (Variante A Banner, Variante B 3. Spalte, Variante C Terminliste) --- */
+.custom-cal-dark .custom-cal-weather-temp-main,
+.custom-cal-dark .custom-cal-weather-temp-hero,
+.custom-cal-dark .custom-cal-weather-hero-icon,
+.custom-cal-dark .custom-cal-weather-strip-temp,
+.custom-cal-dark .custom-cal-weather-day-name,
+.custom-cal-dark .custom-cal-weather-day-temps,
+.custom-cal-dark .custom-cal-events-day-weather-temps {
+    color: #F0F0F0;
+}
+
+.custom-cal-dark .custom-cal-weather-condition,
+.custom-cal-dark .custom-cal-weather-meta,
+.custom-cal-dark .custom-cal-weather-meta-mono,
+.custom-cal-dark .custom-cal-weather-strip-label,
+.custom-cal-dark .custom-cal-weather-section-title,
+.custom-cal-dark .custom-cal-weather-day-cond,
+.custom-cal-dark .custom-cal-weather-th,
+.custom-cal-dark .custom-cal-events-day-weather,
+.custom-cal-dark .custom-cal-events-day-weather-cond {
+    color: rgba(240, 240, 240, 0.68);
+}
+
+.custom-cal-dark .custom-cal-weather-day-precip,
+.custom-cal-dark .custom-cal-weather-strip-precip,
+.custom-cal-dark .custom-cal-events-day-weather-precip {
+    color: #60A5FA;
+}
+
+.custom-cal-dark .custom-cal-weather-tab,
+.custom-cal-dark .custom-cal-weather-refresh-btn {
+    color: rgba(240, 240, 240, 0.68);
+}
+
+.custom-cal-dark .custom-cal-weather-pager-btn {
+    color: #F0F0F0;
+    background-color: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+}
+
+.custom-cal-dark .custom-cal-weather-strip-item {
+    background-color: rgba(255, 255, 255, 0.035);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+}
+
+.custom-cal-dark .custom-cal-weather-tab:hover,
+.custom-cal-dark .custom-cal-weather-pager-btn:hover,
+.custom-cal-dark .custom-cal-weather-refresh-btn:hover,
+.custom-cal-dark .custom-cal-weather-strip-item:hover,
+.custom-cal-dark .custom-cal-weather-day-row:hover {
+    background-color: rgba(255, 255, 255, 0.09);
+    color: #F0F0F0;
+}
+
+.custom-cal-dark .custom-cal-weather-pager-disabled,
+.custom-cal-dark .custom-cal-weather-pager-disabled:hover {
+    color: rgba(240, 240, 240, 0.28);
+    background-color: transparent;
+    border: 1px solid transparent;
+}
+
+.custom-cal-dark .custom-cal-weather-tab-active {
+    background-color: rgba(255, 255, 255, 0.09);
+    color: #F0F0F0;
+    font-weight: bold;
+}
+
+.custom-cal-dark .custom-cal-weather-strip-selected,
+.custom-cal-dark .custom-cal-weather-day-row-selected {
+    background-color: rgba(111, 191, 94, 0.20);
+}
+
+.custom-cal-dark .custom-cal-weather-col-header {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.11);
+}
+
+.custom-cal-dark .custom-cal-weather-col-section {
+    border-top: 1px solid rgba(255, 255, 255, 0.11);
+}
+
+.custom-cal-dark .custom-cal-weather-row-sep,
+.custom-cal-dark .custom-cal-events-day-weather-sep {
+    background-color: rgba(255, 255, 255, 0.11);
+}
+
+.custom-cal-dark .custom-cal-weather-alert-bar {
+    background-color: rgba(245, 158, 11, 0.16);
+    border: 1px solid rgba(251, 191, 36, 0.35);
+    color: #FBBF24;
+}
+
+.custom-cal-dark .custom-cal-weather-alert-text {
+    color: #FBBF24;
+}
+
+
+/* === System Mode (custom-cal-system): behält nativen Hintergrund, Rahmen & Eckenradius des Cinnamon-Themes === */
+.custom-cal-popup.custom-cal-system {
+    padding: 0;
+}

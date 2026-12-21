@@ -1,0 +1,5 @@
+{
+  "name": "Cinnamon Calendar Applet",
+  "description": "Interaktives Kalender-Applet basierend auf calendar@cinnamon.org von Linux Mint mit Terminverwaltung, strftime-Formatierung, Einstellungen und eigenem Applet-Export.",
+  "requestFramePermissions": []
+}
