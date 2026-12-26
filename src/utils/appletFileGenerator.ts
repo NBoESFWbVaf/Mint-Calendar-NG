@@ -138,12 +138,12 @@ export function bumpSemver(version: string, part: 'major' | 'minor' | 'patch'): 
 	return `${major}.${minor}.${patch}`;
 }
 export function getExportZipFilename(settings: AppletSettings): string {
-	return `${settings.customUuid.trim() || "calendar-custom@meinapplet.org"}-v${(settings.customVersion || "1.6.7").trim().replace(/^v/i, "")}.zip`;
+	return `${settings.customUuid.trim() || "calendar-custom@meinapplet.org"}-v${(settings.customVersion || "1.6.9").trim().replace(/^v/i, "")}.zip`;
 }
 export function buildCustomAppletFilesFromRaw(settings: AppletSettings, raw: RawUpstreamFiles, releases: ReleaseEntry[] = []): GeneratedAppletFile[] {
 	const safeUuid = settings.customUuid.trim() || "calendar-custom@meinapplet.org";
 	const safeName = settings.customName.trim() || "Mein Kalender-Applet";
-	const safeVersion = (settings.customVersion || "1.6.7").trim().replace(/^v/i, "");
+	const safeVersion = (settings.customVersion || "1.6.9").trim().replace(/^v/i, "");
 	const safeDesc = settings.customDescription.trim() || "Eigenes Cinnamon-Kalender-Applet auf Basis von calendar@cinnamon.org";
 	const safeIcon = settings.customIcon.trim() || "gnome-calendar";
 	const safeEventsWidth = Math.max(240, Math.min(650, Math.round(settings.eventsColumnWidth || 500)));
@@ -591,7 +591,7 @@ unzip -o ${getExportZipFilename(settings)} -d ~/.local/share/cinnamon/applets/
 			originalContent: customWeatherJs,
 			customized: true,
 			language: "javascript",
-			description: "Asynchrones Wetter-Modul (Soup 3/2.4 + curl, eigenes Iconset, ortsabhängige Mondphasen, 24h-Vorschau, 5-Tage-Tabelle)"
+			description: "Asynchrones Wetter- & Radar-Modul (Soup 3/2.4 + curl, eigenes Iconset, ortsabhängige Mondphasen, 24h-Vorschau, 5-Tage-Tabelle, RainViewer-Wetterradar)"
 		},
 		...WEATHER_ICON_ASSETS.map((asset) => ({
 			name: asset.filename,

@@ -13,7 +13,7 @@ import { AppletSettings } from '../types/calendar';
 export function buildCustomWeatherJs(settings: AppletSettings): string {
 	const isDe = settings.locale !== "en-US";
 	const safeUuid = settings.customUuid.trim() || "calendar-custom@meinapplet.org";
-	const safeVersion = (settings.customVersion || "1.6.7").trim().replace(/^v/i, "");
+	const safeVersion = (settings.customVersion || "1.6.9").trim().replace(/^v/i, "");
 	return `// -*- mode: js; js-indent-level: 4; indent-tabs-mode: nil -*-
 // Integriertes Wetter-Modul (inspiriert von weather@mockturtl) — Version ${safeVersion}
 // Asynchron via LibSoup 3 / LibSoup 2.4 (mit curl-Fallback), Open-Meteo & DWD/Bright Sky (ohne API-Key)
@@ -321,6 +321,176 @@ function _httpGetJson(url, callback) {
     } catch (e) {
         _httpGetJsonViaCurl(url, callback);
     }
+}
+
+const _RADAR_CACHE_DIR = GLib.build_filenamev([GLib.get_user_cache_dir(), "cinnamon-calendar-radar"]);
+let _radarCacheDirReady = false;
+let _radarLastPruneMs = 0;
+
+function _ensureRadarCacheDir() {
+    if (_radarCacheDirReady) return;
+    try {
+        GLib.mkdir_with_parents(_RADAR_CACHE_DIR, 0o755);
+        _radarCacheDirReady = true;
+    } catch (e) {}
+}
+
+function _pruneOldRadarTiles() {
+    let now = Date.now();
+    if (now - _radarLastPruneMs < 15 * 60 * 1000) return;
+    _radarLastPruneMs = now;
+    try {
+        _ensureRadarCacheDir();
+        let dir = Gio.File.new_for_path(_RADAR_CACHE_DIR);
+        let enumerator = dir.enumerate_children("standard::name,time::modified", Gio.FileQueryInfoFlags.NONE, null);
+        let cutoffSec = Math.floor(now / 1000) - 7200; // 2 hours
+        let info;
+        while ((info = enumerator.next_file(null)) !== null) {
+            let name = info.get_name();
+            if (name && (name.indexOf("base_dark_") === 0 || name.indexOf("base_light_") === 0)) {
+                try {
+                    dir.get_child(name).delete(null);
+                } catch (e2) {}
+                continue;
+            }
+            if (name && name.indexOf("radar_") === 0) {
+                let mtime = info.get_attribute_uint64("time::modified");
+                if (mtime > 0 && mtime < cutoffSec) {
+                    try {
+                        dir.get_child(name).delete(null);
+                    } catch (e2) {}
+                }
+            }
+        }
+        enumerator.close(null);
+    } catch (e) {}
+}
+
+function _httpDownloadFileViaCurl(url, destPath, callback) {
+    if (GLib.find_program_in_path("curl") === null) {
+        callback(false);
+        return;
+    }
+    try {
+        let tmpPath = destPath + ".tmp." + Math.floor(Math.random() * 100000);
+        let proc = Gio.Subprocess.new(
+            ["curl", "-fsSL", "--max-time", "10", "-A", USER_AGENT, "-o", tmpPath, url],
+            Gio.SubprocessFlags.STDERR_SILENCE
+        );
+        proc.wait_check_async(null, (subproc, res) => {
+            try {
+                let ok = subproc.wait_check_finish(res);
+                if (ok && GLib.file_test(tmpPath, GLib.FileTest.IS_REGULAR)) {
+                    try {
+                        Gio.File.new_for_path(tmpPath).move(
+                            Gio.File.new_for_path(destPath),
+                            Gio.FileCopyFlags.OVERWRITE,
+                            null,
+                            null
+                        );
+                        callback(true);
+                        return;
+                    } catch (e2) {}
+                }
+            } catch (e) {}
+            try { GLib.unlink(tmpPath); } catch (e3) {}
+            callback(false);
+        });
+    } catch (e) {
+        callback(false);
+    }
+}
+
+function _httpDownloadFile(url, destPath, callback) {
+    _ensureRadarCacheDir();
+    try {
+        if (GLib.file_test(destPath, GLib.FileTest.IS_REGULAR)) {
+            let f = Gio.File.new_for_path(destPath);
+            let info = f.query_info("standard::size", Gio.FileQueryInfoFlags.NONE, null);
+            if (info && info.get_size() > 100) {
+                callback(true);
+                return;
+            }
+        }
+    } catch (e) {}
+
+    let session = _getSoupSession();
+    if (!session || !Soup) {
+        _httpDownloadFileViaCurl(url, destPath, callback);
+        return;
+    }
+
+    try {
+        let msg = Soup.Message.new("GET", url);
+        if (!msg) {
+            callback(false);
+            return;
+        }
+        if (Soup.MAJOR_VERSION >= 3) {
+            session.send_and_read_async(msg, GLib.PRIORITY_DEFAULT, null, (sess, res) => {
+                try {
+                    let gbytes = sess.send_and_read_finish(res);
+                    if (!gbytes || msg.get_status() >= 400) {
+                        callback(false);
+                        return;
+                    }
+                    let data = gbytes.get_data();
+                    if (!data || data.length < 50) {
+                        callback(false);
+                        return;
+                    }
+                    let ok = GLib.file_set_contents(destPath, data);
+                    callback(!!ok);
+                } catch (e) {
+                    callback(false);
+                }
+            });
+        } else {
+            session.queue_message(msg, (sess, message) => {
+                try {
+                    if (!message || message.status_code >= 400 || !message.response_body) {
+                        callback(false);
+                        return;
+                    }
+                    let gbytes = message.response_body.flatten().get_as_bytes();
+                    let data = gbytes ? gbytes.get_data() : null;
+                    if (!data || data.length < 50) {
+                        callback(false);
+                        return;
+                    }
+                    let ok = GLib.file_set_contents(destPath, data);
+                    callback(!!ok);
+                } catch (e) {
+                    callback(false);
+                }
+            });
+        }
+    } catch (e) {
+        _httpDownloadFileViaCurl(url, destPath, callback);
+    }
+}
+
+function _buildRadarTileGrid(lat, lon, zoom) {
+    let z = Math.max(4, Math.min(7, Math.round(zoom || 7)));
+    let safeLat = Math.max(-85.0511, Math.min(85.0511, (typeof lat === "number" && isFinite(lat)) ? lat : 52.52));
+    let safeLon = (typeof lon === "number" && isFinite(lon)) ? lon : 13.405;
+    let n = Math.pow(2, z);
+    let xFloat = ((safeLon + 180) / 360) * n;
+    let latRad = (safeLat * Math.PI) / 180;
+    let yFloat = ((1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2) * n;
+    let centerTileX = Math.floor(xFloat);
+    let centerTileY = Math.floor(yFloat);
+    let fracX = xFloat - centerTileX;
+    let fracY = yFloat - centerTileY;
+    let tiles = [];
+    for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+            let tx = ((centerTileX + dx) % n + n) % n;
+            let ty = Math.max(0, Math.min(n - 1, centerTileY + dy));
+            tiles.push({ x: tx, y: ty, dx: dx, dy: dy });
+        }
+    }
+    return { zoom: z, centerTileX: centerTileX, centerTileY: centerTileY, fracX: fracX, fracY: fracY, tiles: tiles };
 }
 
 function mapWmoCode(code, isDay) {
@@ -1043,22 +1213,33 @@ var WeatherView = class WeatherView {
                 vertical: true,
                 x_expand: true
             });
-            cell.add(new St.Label({
+            let hourLbl = new St.Label({
                 style_class: "custom-cal-weather-strip-label",
                 text: compactLabels ? (h.hourLabel.slice(0, 2) + "h") : h.hourLabel
-            }), { x_fill: false, x_align: St.Align.MIDDLE });
+            });
+            hourLbl.get_clutter_text().ellipsize = Pango.EllipsizeMode.NONE;
+            cell.add(hourLbl, { x_fill: false, x_align: St.Align.MIDDLE });
+
             cell.add(createWeatherIcon(h.iconKey, h.iconName, compactLabels ? 22 : 24), {
                 x_fill: false,
                 x_align: St.Align.MIDDLE
             });
-            cell.add(new St.Label({
+
+            let tempLbl = new St.Label({
                 style_class: "custom-cal-weather-strip-temp",
                 text: this._manager.formatShortTemp(h.temperatureC)
-            }), { x_fill: false, x_align: St.Align.MIDDLE });
-            cell.add(new St.Label({
-                style_class: "custom-cal-weather-strip-precip",
-                text: h.precipProb > 0 ? (h.precipProb + "%") : " "
-            }), { x_fill: false, x_align: St.Align.MIDDLE });
+            });
+            tempLbl.get_clutter_text().ellipsize = Pango.EllipsizeMode.NONE;
+            cell.add(tempLbl, { x_fill: false, x_align: St.Align.MIDDLE });
+
+            let pVal = (typeof h.precipProb === "number" && isFinite(h.precipProb)) ? Math.max(0, Math.min(100, Math.round(h.precipProb))) : 0;
+            let precipLbl = new St.Label({
+                style_class: pVal > 0 ? "custom-cal-weather-strip-precip" : "custom-cal-weather-strip-precip-zero",
+                text: pVal + "%"
+            });
+            precipLbl.get_clutter_text().ellipsize = Pango.EllipsizeMode.NONE;
+            cell.add(precipLbl, { x_fill: false, x_align: St.Align.MIDDLE });
+
             card.set_child(cell);
             strip.add(card, { expand: true, x_fill: true });
         }
@@ -1314,6 +1495,9 @@ var WeatherView = class WeatherView {
             this._manager.formatWind(cur.windSpeedKmh) + " " + this._manager.formatWindDir(cur.windDirectionDeg),
             cur.humidity + "%"
         ];
+        if (cur.pressureHpa !== null) {
+            metaParts.push((IS_DE ? "Luftdruck " : "Pressure ") + cur.pressureHpa + " hPa");
+        }
         if (todayDaily && todayDaily.sunrise && todayDaily.sunset) {
             metaParts.push("☀ " + todayDaily.sunrise + "/" + todayDaily.sunset);
         }
@@ -1443,13 +1627,6 @@ var WeatherView = class WeatherView {
             text: (IS_DE ? "Gefühlt " : "Feels ") + this._manager.formatTemp(cur.feelsLikeC),
             x_align: Clutter.ActorAlign.END
         }));
-        if (cur.pressureHpa !== null) {
-            feelsCol.add_actor(new St.Label({
-                style_class: "custom-cal-weather-meta-mono",
-                text: cur.pressureHpa + " hPa",
-                x_align: Clutter.ActorAlign.END
-            }));
-        }
         heroRow.add(feelsCol, { expand: true, x_fill: true });
         this.actor.add_actor(heroRow);
 
@@ -1463,6 +1640,9 @@ var WeatherView = class WeatherView {
         };
         addMetric(IS_DE ? "Wind" : "Wind", this._manager.formatWind(cur.windSpeedKmh) + " " + this._manager.formatWindDir(cur.windDirectionDeg));
         addMetric(IS_DE ? "Luftfeuchtigkeit" : "Humidity", cur.humidity + "%");
+        if (cur.pressureHpa !== null) {
+            addMetric(IS_DE ? "Luftdruck" : "Pressure", cur.pressureHpa + " hPa");
+        }
         if (todayDaily && todayDaily.sunrise) {
             addMetric(IS_DE ? "Sonnenaufgang" : "Sunrise", todayDaily.sunrise);
         }
@@ -1523,5 +1703,611 @@ var WeatherView = class WeatherView {
     }
 };
 Signals.addSignalMethods(WeatherView.prototype);
+
+var WeatherRadarView = class WeatherRadarView {
+    constructor() {
+        this._expanded = false;
+        this._expandedWidth = 500;
+        this._railWidth = 36;
+        this._zoom = 7;
+        this._lat = 52.52;
+        this._lon = 13.405;
+        this._locationName = "Hennickendorf";
+        this._palette = null;
+        this._isDark = false;
+
+        this._host = "https://tilecache.rainviewer.com";
+        this._frames = [];
+        this._frameIdx = 0;
+        this._loading = false;
+        this._hasError = false;
+        this._lastFetchMs = 0;
+        this._fetchSeq = 0;
+        this._renderSeq = 0;
+
+        this._playing = false;
+        this._playTimerId = 0;
+        this._destroyed = false;
+
+        this._baseTileActors = [];
+        this._radarTileActors = [];
+        this._timeLabel = null;
+        this._frameCounterLabel = null;
+        this._playBtn = null;
+
+        this.actor = new St.BoxLayout({
+            style_class: "custom-cal-collapsed-rail",
+            vertical: true,
+            y_expand: true
+        });
+        this._render();
+    }
+
+    destroy() {
+        this._destroyed = true;
+        this.pause();
+    }
+
+    pause() {
+        this._playing = false;
+        if (this._playTimerId > 0) {
+            Mainloop.source_remove(this._playTimerId);
+            this._playTimerId = 0;
+        }
+        if (this._playBtn) {
+            try {
+                this._playBtn.set_label("▶");
+            } catch (e) {}
+        }
+    }
+
+    setExpandedWidth(width) {
+        let w = Math.max(360, Math.min(560, parseInt(width, 10) || 500));
+        if (this._expandedWidth === w) return;
+        this._expandedWidth = w;
+        if (this._expanded) {
+            this._render();
+        }
+    }
+
+    setLocation(lat, lon, name) {
+        let safeLat = (typeof lat === "number" && isFinite(lat)) ? lat : 52.52;
+        let safeLon = (typeof lon === "number" && isFinite(lon)) ? lon : 13.405;
+        let safeName = name || this._locationName;
+        let changed = (Math.abs(safeLat - this._lat) > 0.001 || Math.abs(safeLon - this._lon) > 0.001 || safeName !== this._locationName);
+        this._lat = safeLat;
+        this._lon = safeLon;
+        this._locationName = safeName;
+        if (changed && this._expanded) {
+            this._render();
+        }
+    }
+
+    setThemePalette(palette) {
+        let prevDark = this._isDark;
+        this._palette = palette;
+        this._isDark = !!(palette && palette.isDark);
+        if (this._expanded) {
+            if (prevDark !== this._isDark) {
+                this._render();
+            }
+        } else {
+            this._render();
+        }
+    }
+
+    setExpanded(expanded) {
+        let next = !!expanded;
+        if (this._expanded === next) return;
+        this._expanded = next;
+        if (!next) {
+            this.pause();
+            this._render();
+            return;
+        }
+        this._render();
+        let stale = (Date.now() - this._lastFetchMs) > 5 * 60 * 1000;
+        if (this._frames.length === 0 || stale) {
+            this.refreshMetadata();
+        }
+    }
+
+    isExpanded() {
+        return this._expanded;
+    }
+
+    refreshMetadata() {
+        if (this._destroyed) return;
+        _pruneOldRadarTiles();
+        this._loading = true;
+        this._hasError = false;
+        this._fetchSeq++;
+        let seq = this._fetchSeq;
+        if (this._expanded) {
+            this._updateStatusText();
+        }
+
+        _httpGetJson("https://api.rainviewer.com/public/weather-maps.json", (data) => {
+            if (this._destroyed || seq !== this._fetchSeq) return;
+            this._loading = false;
+            if (!data || !data.radar) {
+                this._hasError = true;
+                if (this._expanded) this._render();
+                return;
+            }
+            this._host = (typeof data.host === "string" && data.host) ? data.host : "https://tilecache.rainviewer.com";
+            let pastRaw = Array.isArray(data.radar.past) ? data.radar.past : [];
+            let nowcastRaw = Array.isArray(data.radar.nowcast) ? data.radar.nowcast : [];
+            let frames = [];
+            let pastSlice = pastRaw.slice(-9);
+            for (let f of pastSlice) {
+                if (f && f.time && f.path) {
+                    frames.push({ time: f.time, path: f.path, isForecast: false });
+                }
+            }
+            let nowcastSlice = nowcastRaw.slice(0, 3);
+            for (let f of nowcastSlice) {
+                if (f && f.time && f.path) {
+                    frames.push({ time: f.time, path: f.path, isForecast: true });
+                }
+            }
+            this._frames = frames;
+            this._lastFetchMs = Date.now();
+            this._hasError = (frames.length === 0);
+
+            // Default to latest observed radar frame
+            let latestIdx = Math.max(0, frames.length - 1);
+            for (let i = frames.length - 1; i >= 0; i--) {
+                if (!frames[i].isForecast) {
+                    latestIdx = i;
+                    break;
+                }
+            }
+            this._frameIdx = latestIdx;
+            if (this._expanded) {
+                this._render();
+            }
+        });
+    }
+
+    _formatFrameTime(frame) {
+        if (!frame) return "";
+        try {
+            let dt = GLib.DateTime.new_from_unix_local(frame.time);
+            let hhmm = dt ? dt.format("%H:%M") : "";
+            if (frame.isForecast) {
+                return IS_DE ? (hhmm + " Uhr · Prognose") : (hhmm + " · Forecast");
+            }
+            return IS_DE ? (hhmm + " Uhr") : hhmm;
+        } catch (e) {
+            return "";
+        }
+    }
+
+    _updateStatusText() {
+        let activeFrame = this._frames[this._frameIdx] || null;
+        if (this._timeLabel) {
+            if (activeFrame) {
+                this._timeLabel.set_text(this._formatFrameTime(activeFrame));
+            } else if (this._loading) {
+                this._timeLabel.set_text(IS_DE ? "Lade Radar…" : "Loading radar…");
+            } else if (this._hasError) {
+                this._timeLabel.set_text(IS_DE ? "Radar nicht erreichbar" : "Radar unavailable");
+            } else {
+                this._timeLabel.set_text(IS_DE ? "Keine Radardaten" : "No radar data");
+            }
+        }
+        if (this._frameCounterLabel) {
+            let total = this._frames.length;
+            this._frameCounterLabel.set_text(total > 0 ? ((this._frameIdx + 1) + " / " + total) : "– / –");
+        }
+    }
+
+    _togglePlay() {
+        if (this._playing) {
+            this.pause();
+            return;
+        }
+        if (this._frames.length <= 1) return;
+        this._playing = true;
+        if (this._playBtn) {
+            this._playBtn.set_label("⏸");
+        }
+        this._playTimerId = Mainloop.timeout_add(800, Lang.bind(this, () => {
+            if (this._destroyed || !this._playing || !this._expanded || this._frames.length <= 1) {
+                this._playTimerId = 0;
+                return GLib.SOURCE_REMOVE;
+            }
+            this._frameIdx = (this._frameIdx + 1) % this._frames.length;
+            this._updateStatusText();
+            this._loadRadarOverlayTiles();
+            return GLib.SOURCE_CONTINUE;
+        }));
+    }
+
+    _stepFrame(delta) {
+        if (this._frames.length === 0) return;
+        this.pause();
+        let next = Math.max(0, Math.min(this._frames.length - 1, this._frameIdx + delta));
+        if (next === this._frameIdx) return;
+        this._frameIdx = next;
+        this._updateStatusText();
+        this._loadRadarOverlayTiles();
+    }
+
+    _changeZoom(delta) {
+        let next = Math.max(4, Math.min(7, this._zoom + delta));
+        if (next === this._zoom) return;
+        this._zoom = next;
+        this._render();
+    }
+
+    _loadBaseTiles(grid, seq) {
+        for (let i = 0; i < grid.tiles.length; i++) {
+            let t = grid.tiles[i];
+            let tileActor = this._baseTileActors[i];
+            if (!tileActor) continue;
+            let url = "https://tile.openstreetmap.org/" + grid.zoom + "/" + t.x + "/" + t.y + ".png";
+            let fname = "base_osm_z" + grid.zoom + "_" + t.x + "_" + t.y + ".png";
+            let destPath = GLib.build_filenamev([_RADAR_CACHE_DIR, fname]);
+
+            _httpDownloadFile(url, destPath, (ok) => {
+                if (this._destroyed || seq !== this._renderSeq || !ok) return;
+                try {
+                    tileActor.set_style('background-image: url("file://' + destPath + '"); background-size: 256px 256px;');
+                } catch (e) {}
+            });
+        }
+    }
+
+    _loadRadarOverlayTiles() {
+        let activeFrame = this._frames[this._frameIdx] || null;
+        if (!activeFrame || !this._currentGrid) return;
+        let grid = this._currentGrid;
+        let seq = this._renderSeq;
+        let frameTime = activeFrame.time;
+
+        for (let i = 0; i < grid.tiles.length; i++) {
+            let t = grid.tiles[i];
+            let tileActor = this._radarTileActors[i];
+            if (!tileActor) continue;
+            let url = this._host + activeFrame.path + "/256/" + grid.zoom + "/" + t.x + "/" + t.y + "/2/1_1.png";
+            let fname = "radar_" + frameTime + "_z" + grid.zoom + "_" + t.x + "_" + t.y + ".png";
+            let destPath = GLib.build_filenamev([_RADAR_CACHE_DIR, fname]);
+
+            _httpDownloadFile(url, destPath, (ok) => {
+                if (this._destroyed || seq !== this._renderSeq) return;
+                let cur = this._frames[this._frameIdx];
+                if (!cur || cur.time !== frameTime) return;
+                try {
+                    if (ok) {
+                        tileActor.set_style('background-image: url("file://' + destPath + '"); background-size: 256px 256px;');
+                    } else {
+                        tileActor.set_style("");
+                    }
+                } catch (e) {}
+            });
+        }
+    }
+
+    _render() {
+        this._renderSeq++;
+        let seq = this._renderSeq;
+        this._baseTileActors = [];
+        this._radarTileActors = [];
+        this._timeLabel = null;
+        this._frameCounterLabel = null;
+        this._playBtn = null;
+        this.actor.destroy_all_children();
+
+        if (!this._expanded) {
+            this.actor.set_style_class_name("custom-cal-collapsed-rail");
+            this.actor.set_width(this._railWidth);
+
+            let railBtn = new St.BoxLayout({
+                style_class: "custom-cal-collapsed-rail-inner",
+                vertical: true,
+                x_expand: true,
+                y_expand: true,
+                reactive: true,
+                track_hover: true
+            });
+            railBtn.connect("button-press-event", (actor, event) => {
+                if (event.get_button() === Clutter.BUTTON_PRIMARY) return Clutter.EVENT_STOP;
+                return Clutter.EVENT_PROPAGATE;
+            });
+            railBtn.connect("button-release-event", Lang.bind(this, (actor, event) => {
+                if (event.get_button() === Clutter.BUTTON_PRIMARY) {
+                    this.emit("toggle-requested", true);
+                    return Clutter.EVENT_STOP;
+                }
+                return Clutter.EVENT_PROPAGATE;
+            }));
+
+            let contentCol = new St.BoxLayout({
+                style_class: "custom-cal-collapsed-rail-stack",
+                vertical: true
+            });
+            let chev = new St.Label({
+                style_class: "custom-cal-collapsed-rail-chevron",
+                text: "‹"
+            });
+            if (this._palette) {
+                chev.set_style("color: " + this._palette.accentReadableText + ";");
+            }
+            contentCol.add(chev, { x_fill: false, x_align: St.Align.MIDDLE });
+
+            let icon = new St.Icon({
+                icon_name: "weather-showers-symbolic",
+                icon_type: St.IconType.SYMBOLIC,
+                icon_size: 16
+            });
+            if (this._palette) {
+                icon.set_style("color: " + this._palette.accentReadableText + ";");
+            }
+            contentCol.add(icon, { x_fill: false, x_align: St.Align.MIDDLE });
+
+            let vertWord = IS_DE ? "R\\nA\\nD\\nA\\nR" : "R\\nA\\nD\\nA\\nR";
+            let lbl = new St.Label({
+                style_class: "custom-cal-collapsed-rail-label",
+                text: vertWord
+            });
+            contentCol.add(lbl, { x_fill: false, x_align: St.Align.MIDDLE });
+
+            railBtn.add(contentCol, {
+                expand: true,
+                x_fill: false,
+                y_fill: false,
+                x_align: St.Align.MIDDLE,
+                y_align: St.Align.MIDDLE
+            });
+            this.actor.add(railBtn, { expand: true, x_fill: true, y_fill: true });
+            return;
+        }
+
+        this.actor.set_style_class_name("custom-cal-radar-pane");
+        this.actor.set_width(this._expandedWidth);
+
+        // Header: Title + location + zoom/refresh/collapse controls
+        let headerRow = new St.BoxLayout({
+            style_class: "custom-cal-weather-col-header",
+            vertical: false,
+            x_expand: true
+        });
+        let titleCol = new St.BoxLayout({ vertical: true, x_expand: true });
+        let titleLbl = new St.Label({
+            style_class: "custom-cal-events-date-label",
+            text: IS_DE ? "Wetterradar" : "Weather Radar"
+        });
+        titleLbl.get_clutter_text().ellipsize = Pango.EllipsizeMode.END;
+        titleCol.add_actor(titleLbl);
+
+        let subLbl = new St.Label({
+            style_class: "custom-cal-weather-condition",
+            text: this._locationName + " · " + this._lat.toFixed(2) + "°, " + this._lon.toFixed(2) + "°"
+        });
+        subLbl.get_clutter_text().ellipsize = Pango.EllipsizeMode.END;
+        titleCol.add_actor(subLbl);
+        headerRow.add(titleCol, { expand: true, x_fill: true });
+
+        let hdrBtns = new St.BoxLayout({ style_class: "custom-cal-weather-ctrl-row", vertical: false });
+        let zoomOutBtn = new St.Button({
+            style_class: this._zoom <= 4 ? "custom-cal-weather-pager-btn custom-cal-weather-pager-disabled" : "custom-cal-weather-pager-btn",
+            label: "−",
+            reactive: this._zoom > 4
+        });
+        zoomOutBtn.connect("clicked", Lang.bind(this, () => this._changeZoom(-1)));
+        hdrBtns.add(zoomOutBtn, { y_fill: false, y_align: St.Align.MIDDLE });
+
+        let zoomInBtn = new St.Button({
+            style_class: this._zoom >= 7 ? "custom-cal-weather-pager-btn custom-cal-weather-pager-disabled" : "custom-cal-weather-pager-btn",
+            label: "+",
+            reactive: this._zoom < 7
+        });
+        zoomInBtn.connect("clicked", Lang.bind(this, () => this._changeZoom(1)));
+        hdrBtns.add(zoomInBtn, { y_fill: false, y_align: St.Align.MIDDLE });
+
+        let refreshBtn = new St.Button({
+            style_class: "custom-cal-weather-refresh-btn",
+            reactive: true,
+            can_focus: true
+        });
+        refreshBtn.set_child(new St.Icon({
+            icon_name: "view-refresh-symbolic",
+            icon_type: St.IconType.SYMBOLIC,
+            icon_size: 15
+        }));
+        refreshBtn.connect("clicked", Lang.bind(this, () => this.refreshMetadata()));
+        hdrBtns.add(refreshBtn, { y_fill: false, y_align: St.Align.MIDDLE });
+
+        let collapseBtn = new St.Button({
+            style_class: "custom-cal-radar-collapse-btn",
+            label: (IS_DE ? "Einklappen ›" : "Collapse ›"),
+            reactive: true,
+            can_focus: true
+        });
+        collapseBtn.connect("clicked", Lang.bind(this, () => {
+            this.emit("toggle-requested", false);
+        }));
+        hdrBtns.add(collapseBtn, { y_fill: false, y_align: St.Align.MIDDLE });
+
+        headerRow.add(hdrBtns, { y_fill: false, y_align: St.Align.START });
+        this.actor.add_actor(headerRow);
+
+        // Status / timestamp bar above viewport
+        let infoBar = new St.BoxLayout({
+            style_class: "custom-cal-radar-info-bar",
+            vertical: false,
+            x_expand: true
+        });
+        this._timeLabel = new St.Label({
+            style_class: "custom-cal-weather-meta-mono",
+            text: ""
+        });
+        infoBar.add(this._timeLabel, { expand: true, x_fill: true, y_align: St.Align.MIDDLE });
+
+        let zoomLbl = new St.Label({
+            style_class: "custom-cal-weather-meta-mono",
+            text: "Z" + this._zoom
+        });
+        infoBar.add(zoomLbl, { y_fill: false, y_align: St.Align.MIDDLE });
+        this.actor.add_actor(infoBar);
+
+        // Map Viewport (clipped 3x3 base map + 3x3 radar overlay + center location marker)
+        let viewportW = Math.max(280, this._expandedWidth - 40);
+        let viewportH = 330;
+        let grid = _buildRadarTileGrid(this._lat, this._lon, this._zoom);
+        this._currentGrid = grid;
+
+        let gridLeft = Math.round(viewportW / 2 - (1 + grid.fracX) * 256);
+        let gridTop = Math.round(viewportH / 2 - (1 + grid.fracY) * 256);
+
+        let viewport = new St.Widget({
+            style_class: "custom-cal-radar-viewport",
+            layout_manager: new Clutter.FixedLayout(),
+            clip_to_allocation: true,
+            width: viewportW,
+            height: viewportH,
+            reactive: true
+        });
+        viewport.connect("scroll-event", Lang.bind(this, (actor, event) => {
+            let dir = event.get_scroll_direction();
+            if (dir === Clutter.ScrollDirection.UP) {
+                this._changeZoom(1);
+                return Clutter.EVENT_STOP;
+            }
+            if (dir === Clutter.ScrollDirection.DOWN) {
+                this._changeZoom(-1);
+                return Clutter.EVENT_STOP;
+            }
+            return Clutter.EVENT_PROPAGATE;
+        }));
+
+        let baseLayer = new St.Widget({
+            layout_manager: new Clutter.FixedLayout(),
+            width: 768,
+            height: 768
+        });
+        baseLayer.set_position(gridLeft, gridTop);
+
+        let radarLayer = new St.Widget({
+            layout_manager: new Clutter.FixedLayout(),
+            width: 768,
+            height: 768,
+            opacity: 195
+        });
+        radarLayer.set_position(gridLeft, gridTop);
+
+        for (let t of grid.tiles) {
+            let tx = (t.dx + 1) * 256;
+            let ty = (t.dy + 1) * 256;
+
+            let bTile = new St.Bin({ width: 256, height: 256 });
+            bTile.set_position(tx, ty);
+            baseLayer.add_actor(bTile);
+            this._baseTileActors.push(bTile);
+
+            let rTile = new St.Bin({ width: 256, height: 256 });
+            rTile.set_position(tx, ty);
+            radarLayer.add_actor(rTile);
+            this._radarTileActors.push(rTile);
+        }
+
+        viewport.add_actor(baseLayer);
+        viewport.add_actor(radarLayer);
+
+        // Center location marker
+        let markerRing = new St.Bin({
+            style_class: "custom-cal-radar-marker",
+            width: 14,
+            height: 14
+        });
+        markerRing.set_position(Math.round(viewportW / 2) - 7, Math.round(viewportH / 2) - 7);
+        if (this._palette) {
+            markerRing.set_style("background-color: " + this._palette.accentSolid + "; border: 2px solid #FFFFFF; border-radius: 99px;");
+        }
+        viewport.add_actor(markerRing);
+
+        this.actor.add(viewport, { x_fill: false, x_align: St.Align.MIDDLE });
+
+        // Playback controls row
+        let ctrlRow = new St.BoxLayout({
+            style_class: "custom-cal-radar-controls",
+            vertical: false,
+            x_expand: true
+        });
+        this._playBtn = new St.Button({
+            style_class: "custom-cal-radar-play-btn",
+            label: this._playing ? "⏸" : "▶",
+            reactive: true,
+            can_focus: true
+        });
+        if (this._palette) {
+            this._playBtn.set_style("background-color: " + this._palette.accentSolid + "; color: " + this._palette.accentTextOnSolid + ";");
+        }
+        this._playBtn.connect("clicked", Lang.bind(this, () => this._togglePlay()));
+        ctrlRow.add(this._playBtn, { y_fill: false, y_align: St.Align.MIDDLE });
+
+        let prevFrameBtn = new St.Button({
+            style_class: "custom-cal-weather-pager-btn",
+            label: "‹",
+            reactive: true
+        });
+        prevFrameBtn.connect("clicked", Lang.bind(this, () => this._stepFrame(-1)));
+        ctrlRow.add(prevFrameBtn, { y_fill: false, y_align: St.Align.MIDDLE });
+
+        this._frameCounterLabel = new St.Label({
+            style_class: "custom-cal-weather-meta-mono",
+            text: "– / –"
+        });
+        ctrlRow.add(this._frameCounterLabel, { expand: true, x_fill: false, x_align: St.Align.MIDDLE, y_align: St.Align.MIDDLE });
+
+        let nextFrameBtn = new St.Button({
+            style_class: "custom-cal-weather-pager-btn",
+            label: "›",
+            reactive: true
+        });
+        nextFrameBtn.connect("clicked", Lang.bind(this, () => this._stepFrame(1)));
+        ctrlRow.add(nextFrameBtn, { y_fill: false, y_align: St.Align.MIDDLE });
+
+        this.actor.add_actor(ctrlRow);
+
+        // Legend row
+        let legendRow = new St.BoxLayout({
+            style_class: "custom-cal-radar-legend",
+            vertical: false,
+            x_expand: true
+        });
+        let swatchBox = new St.BoxLayout({ style_class: "custom-cal-radar-swatches", vertical: false });
+        swatchBox.add(new St.Label({
+            style_class: "custom-cal-footer-text",
+            text: IS_DE ? "Leicht" : "Light"
+        }), { y_align: St.Align.MIDDLE });
+        let colors = ["#88D8FF", "#2B83F6", "#34D399", "#FACC15", "#EF4444", "#C084FC"];
+        for (let c of colors) {
+            let sw = new St.Bin({ style_class: "custom-cal-radar-swatch", width: 12, height: 7 });
+            sw.set_style("background-color: " + c + ";");
+            swatchBox.add(sw, { y_fill: false, y_align: St.Align.MIDDLE });
+        }
+        swatchBox.add(new St.Label({
+            style_class: "custom-cal-footer-text",
+            text: IS_DE ? "Stark" : "Heavy"
+        }), { y_align: St.Align.MIDDLE });
+        legendRow.add(swatchBox, { expand: true, x_fill: true, y_align: St.Align.MIDDLE });
+
+        legendRow.add(new St.Label({
+            style_class: "custom-cal-footer-text",
+            text: "RainViewer · © OSM"
+        }), { y_align: St.Align.MIDDLE });
+        this.actor.add_actor(legendRow);
+
+        this._updateStatusText();
+        this._loadBaseTiles(grid, seq);
+        if (this._frames.length > 0) {
+            this._loadRadarOverlayTiles();
+        }
+    }
+};
+Signals.addSignalMethods(WeatherRadarView.prototype);
 `;
 }

@@ -1,6 +1,6 @@
 import React, * as import_react from 'react';
 import * as import_jsx_runtime from 'react/jsx-runtime';
-import { Check, Download, Moon, Sun } from 'lucide-react';
+import { CalendarDays, Check, ChevronRight, Download, Moon, Sun } from 'lucide-react';
 import { AppletSettings, CalendarEvent, DEFAULT_SETTINGS, PanelPosition, ReleaseEntry, WeatherSnapshot } from './types/calendar';
 import { createInitialEvents } from './data/defaultEvents';
 import { CalendarGrid } from './components/CalendarGrid';
@@ -9,14 +9,20 @@ import { CinnamonPanelBar } from './components/CinnamonPanelBar';
 import { SettingsView } from './components/SettingsView';
 import { SourceExportView } from './components/SourceExportView';
 import { WeatherPane } from './components/WeatherPane';
+import { WeatherRadarPane } from './components/WeatherRadarPane';
 import { toDateKey } from './utils/strftime';
 import { buildFallbackWeather, fetchLiveWeather, loadCachedWeather } from './utils/weatherService';
 import { buildCustomAppletFiles, createZipBlob, getExportZipFilename, triggerFileDownload } from './utils/zipExport';
 
-var SETTINGS_STORAGE_KEY = "cinnamon_calendar_applet_settings_v168";
+var SETTINGS_STORAGE_KEY = "cinnamon_calendar_applet_settings_v169";
 var EVENTS_STORAGE_KEY = "cinnamon_calendar_applet_events_v1";
-var RELEASES_STORAGE_KEY = "cinnamon_calendar_applet_releases_v168";
+var RELEASES_STORAGE_KEY = "cinnamon_calendar_applet_releases_v169";
 var DEFAULT_RELEASES = [
+	{
+		version: "1.6.9",
+		date: (/* @__PURE__ */ new Date()).toISOString().slice(0, 10),
+		notes: "Luftdruck mit Bezeichnung („Luftdruck“) direkt unterhalb von Luftfeuchtigkeit platziert, Regenwahrscheinlichkeit auf allen 24h-Stundenkacheln im Cinnamon-Applet sichtbar korrigiert (inkl. 0 %-Anzeige ohne Ellipsen-Abschneiden) sowie neue ausklappbare 4. Spalte mit Live-Wetterradar (RainViewer + OpenStreetMap-Karte ohne API-Key, Zoom Z4–Z7 & Animation), die standardmäßig eingeklappt ist und beim Ausklappen automatisch die Terminliste einklappen lässt."
+	},
 	{
 		version: "1.6.8",
 		date: (/* @__PURE__ */ new Date()).toISOString().slice(0, 10),
@@ -160,7 +166,7 @@ function loadSettings() {
 			...DEFAULT_SETTINGS,
 			...JSON.parse(raw)
 		};
-		const prevRaw = localStorage.getItem("cinnamon_calendar_applet_settings_v167") || localStorage.getItem("cinnamon_calendar_applet_settings_v166") || localStorage.getItem("cinnamon_calendar_applet_settings_v165") || localStorage.getItem("cinnamon_calendar_applet_settings_v164");
+		const prevRaw = localStorage.getItem("cinnamon_calendar_applet_settings_v168") || localStorage.getItem("cinnamon_calendar_applet_settings_v167") || localStorage.getItem("cinnamon_calendar_applet_settings_v166") || localStorage.getItem("cinnamon_calendar_applet_settings_v165") || localStorage.getItem("cinnamon_calendar_applet_settings_v164");
 		if (prevRaw) {
 			const prev = JSON.parse(prevRaw);
 			return {
@@ -199,6 +205,7 @@ export default function App() {
 	});
 	const [weatherLoading, setWeatherLoading] = import_react.useState(false);
 	const [weatherRefreshNonce, setWeatherRefreshNonce] = import_react.useState(0);
+	const [isRadarExpanded, setIsRadarExpanded] = import_react.useState(false);
 	const [systemPrefersDark, setSystemPrefersDark] = import_react.useState(() => typeof window !== "undefined" && window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)").matches : false);
 	const isDe = settings.locale === "de-DE";
 	const resolvedTheme = settings.theme === "auto" ? systemPrefersDark ? "dark" : "light" : settings.theme;
@@ -399,7 +406,7 @@ export default function App() {
 		children: [/* @__PURE__ */ import_jsx_runtime.jsx("header", {
 			className: "sticky top-0 z-20 bg-white/95 dark:bg-[#1B1E22]/95 backdrop-blur-xs border-b border-neutral-200 dark:border-neutral-800",
 			children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-				className: "max-w-[1200px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-8",
+				className: "max-w-[1440px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-8",
 				children: [
 					/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 						type: "button",
@@ -442,7 +449,7 @@ export default function App() {
 				]
 			})
 		}), /* @__PURE__ */ import_jsx_runtime.jsxs("main", {
-			className: "flex-1 max-w-[1200px] w-full mx-auto px-4 sm:px-6 py-6 sm:py-8",
+			className: "flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-6 sm:py-8",
 			children: [
 				activeView === "applet" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "space-y-5",
@@ -537,15 +544,41 @@ export default function App() {
 							children: isPopupOpen ? (() => {
 								const preset = settings.layoutPreset || "calendar-left";
 								const isStacked = preset === "events-bottom" || preset === "events-top";
+								const showRadarColumn = settings.weatherEnabled;
+								const radarExpanded = showRadarColumn && isRadarExpanded;
+								const radarRailWidth = 38;
+								const eventsCollapsedByRadar = settings.showEvents && radarExpanded;
+								const effectiveEventsWidth = !settings.showEvents ? 0 : eventsCollapsedByRadar ? radarRailWidth : settings.eventsColumnWidth;
 								const stackedWidth = Math.max(settings.eventsColumnWidth, settings.calendarColumnWidth);
-								const baseMainWidth = !settings.showEvents ? settings.calendarColumnWidth : isStacked ? stackedWidth : settings.eventsColumnWidth + settings.calendarColumnWidth + 1;
+								const baseMainWidth = !settings.showEvents ? settings.calendarColumnWidth : isStacked ? stackedWidth : effectiveEventsWidth + settings.calendarColumnWidth + 1;
 								const wMode = settings.weatherEnabled ? settings.weatherPopupMode : "hidden";
 								const isWeatherBanner = wMode === "banner-top" || wMode === "banner-bottom";
 								const isWeatherColumn = wMode === "column-left" || wMode === "column-right";
 								const wColWidth = Math.max(240, Math.min(460, settings.weatherColumnWidth || 400));
-								const popupMaxWidth = isWeatherColumn ? baseMainWidth + wColWidth + 1 : baseMainWidth;
+								const radarExpandedWidth = Math.max(360, Math.min(540, settings.showEvents ? settings.eventsColumnWidth : 460));
+								const effectiveRadarWidth = !showRadarColumn ? 0 : radarExpanded ? radarExpandedWidth : radarRailWidth;
+								const coreWidth = isWeatherColumn ? baseMainWidth + wColWidth + 1 : baseMainWidth;
+								const popupMaxWidth = showRadarColumn ? coreWidth + effectiveRadarWidth + 1 : coreWidth;
 								const eventsFirst = preset === "events-left" || preset === "events-top";
-								const eventsPane = settings.showEvents ? /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								const eventsPane = settings.showEvents ? (eventsCollapsedByRadar ? /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: isStacked ? `w-full ${eventsFirst ? "border-b border-neutral-200 dark:border-neutral-800" : "border-t border-neutral-200 dark:border-neutral-800"}` : `w-full md:w-[38px] md:shrink-0 ${eventsFirst ? "border-b md:border-b-0 md:border-r border-neutral-200 dark:border-neutral-800" : "border-t md:border-t-0 md:border-l border-neutral-200 dark:border-neutral-800"}`,
+									children: /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+										type: "button",
+										onClick: () => setIsRadarExpanded(false),
+										title: isDe ? "Terminliste ausklappen (Wetterradar wird eingeklappt)" : "Expand Event List (collapses Weather Radar)",
+										"aria-label": isDe ? "Terminliste ausklappen" : "Expand Event List",
+										"aria-expanded": false,
+										className: "w-full h-full min-h-[40px] md:min-h-0 flex md:flex-col items-center justify-center gap-2 px-3 py-2 md:px-0 md:py-4 bg-neutral-50/90 dark:bg-[#1C1F24] hover:bg-neutral-100 dark:hover:bg-white/[0.06] text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white transition-colors cursor-pointer select-none",
+										children: [
+											/* @__PURE__ */ import_jsx_runtime.jsx(ChevronRight, { className: "w-4 h-4 shrink-0 text-[#4E9A3F] dark:text-[#6FBF5E] hidden md:block" }),
+											/* @__PURE__ */ import_jsx_runtime.jsx(CalendarDays, { className: "w-4 h-4 shrink-0 text-[#4E9A3F] dark:text-[#6FBF5E]" }),
+											/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+												className: `text-xs font-semibold tracking-wider uppercase whitespace-nowrap ${isStacked ? "" : "md:[writing-mode:vertical-rl] md:rotate-180"}`,
+												children: isDe ? "Terminliste" : "Events"
+											})
+										]
+									})
+								}, "events-collapsed") : /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 									className: isStacked ? `w-full p-5 min-w-0 ${eventsFirst ? "border-b border-neutral-200 dark:border-neutral-800" : "border-t border-neutral-200 dark:border-neutral-800"}` : `w-full md:w-[var(--events-col-w)] md:shrink-0 p-5 min-w-0 ${eventsFirst ? "border-b md:border-b-0 md:border-r border-neutral-200 dark:border-neutral-800" : "border-t md:border-t-0 md:border-l border-neutral-200 dark:border-neutral-800"}`,
 									children: /* @__PURE__ */ import_jsx_runtime.jsx(EventListPanel, {
 										selectedDate,
@@ -557,7 +590,7 @@ export default function App() {
 										onSaveEvent: handleSaveEvent,
 										onDeleteEvent: handleDeleteEvent
 									})
-								}, "events") : null;
+								}, "events")) : null;
 								const calendarPane = /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 									className: isStacked ? "w-full p-5 min-w-0" : "w-full md:w-[var(--cal-col-w)] md:flex-1 p-5 min-w-0",
 									children: /* @__PURE__ */ import_jsx_runtime.jsx(CalendarGrid, {
@@ -597,6 +630,27 @@ export default function App() {
 										onSelectDateKey: handleSelectDateKey
 									})
 								}) : null;
+								const coreSection = isWeatherColumn ? /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "flex-1 min-w-0 flex flex-col lg:flex-row",
+									children: wMode === "column-left" ? /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [weatherColumnNode, mainSection] }) : /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [mainSection, weatherColumnNode] })
+								}) : /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "flex-1 min-w-0 flex flex-col",
+									children: [
+										wMode === "banner-top" && weatherBannerNode,
+										mainSection,
+										wMode === "banner-bottom" && weatherBannerNode
+									]
+								});
+								const radarColumnNode = showRadarColumn ? /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: `w-full ${radarExpanded ? "lg:w-[var(--radar-col-w)]" : "lg:w-[38px]"} lg:shrink-0 min-w-0 border-t lg:border-t-0 lg:border-l border-neutral-200 dark:border-neutral-800`,
+									children: /* @__PURE__ */ import_jsx_runtime.jsx(WeatherRadarPane, {
+										weather,
+										settings,
+										isDark: resolvedTheme === "dark",
+										expanded: radarExpanded,
+										onToggleExpanded: () => setIsRadarExpanded((v) => !v)
+									})
+								}) : null;
 								return /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 									role: "dialog",
 									"aria-label": isDe ? "Kalender-Applet Menü" : "Calendar Applet Menu",
@@ -604,19 +658,13 @@ export default function App() {
 										"--events-col-w": `${settings.eventsColumnWidth}px`,
 										"--cal-col-w": `${settings.calendarColumnWidth}px`,
 										"--weather-col-w": `${wColWidth}px`,
+										"--radar-col-w": `${radarExpandedWidth}px`,
 										maxWidth: `${popupMaxWidth}px`
 									} as React.CSSProperties,
 									className: "w-full bg-white dark:bg-[#22252A] border border-neutral-200/90 dark:border-neutral-700/80 rounded-sm shadow-[0_14px_38px_rgba(0,0,0,0.12)] dark:shadow-[0_18px_46px_rgba(0,0,0,0.45)] overflow-hidden",
-									children: isWeatherColumn ? /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 										className: "flex flex-col lg:flex-row",
-										children: wMode === "column-left" ? /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [weatherColumnNode, mainSection] }) : /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [mainSection, weatherColumnNode] })
-									}) : /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-										className: "flex flex-col",
-										children: [
-											wMode === "banner-top" && weatherBannerNode,
-											mainSection,
-											wMode === "banner-bottom" && weatherBannerNode
-										]
+										children: [coreSection, radarColumnNode]
 									})
 								});
 							})() : /* @__PURE__ */ import_jsx_runtime.jsxs("div", {

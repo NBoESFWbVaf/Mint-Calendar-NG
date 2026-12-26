@@ -246,6 +246,55 @@ function renderThemePaletteBlock(prefix: string, isDark: boolean): string {
     color: ${isDark ? "#60A5FA" : "#2563EB"};
 }
 
+.${prefix} .custom-cal-weather-strip-precip-zero {
+    color: ${textMuted};
+}
+
+.${prefix} .custom-cal-collapsed-rail-inner {
+    background-color: ${isDark ? "rgba(255, 255, 255, 0.025)" : "rgba(0, 0, 0, 0.025)"};
+}
+
+.${prefix} .custom-cal-collapsed-rail-inner:hover {
+    background-color: ${hoverBg};
+}
+
+.${prefix} .custom-cal-collapsed-rail-label {
+    color: ${textSecondary};
+}
+
+.${prefix} .custom-cal-collapsed-rail-inner:hover .custom-cal-collapsed-rail-label {
+    color: ${textPrimary};
+}
+
+.${prefix} .custom-cal-collapsed-rail-chevron {
+    color: ${accentSoftText};
+}
+
+.${prefix} .custom-cal-radar-viewport {
+    background-color: ${isDark ? "#171A1F" : "#E5E7EB"};
+    border: 1px solid ${divider};
+}
+
+.${prefix} .custom-cal-radar-collapse-btn {
+    color: ${textSecondary};
+    background-color: ${isDark ? "rgba(255, 255, 255, 0.06)" : "rgba(0, 0, 0, 0.04)"};
+    border: 1px solid ${divider};
+}
+
+.${prefix} .custom-cal-radar-collapse-btn:hover {
+    background-color: ${hoverBg};
+    color: ${textPrimary};
+}
+
+.${prefix} .custom-cal-radar-play-btn {
+    background-color: ${accent};
+    color: ${accentTextOnSolid};
+}
+
+.${prefix} .custom-cal-radar-play-btn:hover {
+    background-color: ${accentHover};
+}
+
 .${prefix} .custom-cal-weather-tab,
 .${prefix} .custom-cal-weather-refresh-btn {
     color: ${textSecondary};
@@ -756,7 +805,7 @@ export function buildCinnamonStylesheet(settings: AppletSettings): string {
 }
 
 .custom-cal-weather-strip-item {
-    padding: 8px 8px;
+    padding: 8px 4px;
     border-radius: 5px;
 }
 
@@ -776,9 +825,100 @@ export function buildCinnamonStylesheet(settings: AppletSettings): string {
     font-weight: bold;
 }
 
-.custom-cal-weather-strip-precip {
+.custom-cal-weather-strip-precip,
+.custom-cal-weather-strip-precip-zero {
     font-family: "JetBrains Mono", "Liberation Mono", "Noto Sans Mono", "Ubuntu Mono", monospace;
     font-size: 11px;
+}
+
+/* --- 4. Spalte: Wetterradar & eingeklappte Leisten --- */
+.custom-cal-outer-box {
+    spacing: 0;
+    padding: 0;
+}
+
+.custom-cal-collapsed-rail {
+    width: 36px;
+    padding: 0;
+}
+
+.custom-cal-collapsed-rail-horizontal {
+    height: 36px;
+    padding: 0;
+}
+
+.custom-cal-collapsed-rail-inner {
+    padding: 10px 4px;
+}
+
+.custom-cal-collapsed-rail-stack {
+    spacing: 8px;
+}
+
+.custom-cal-collapsed-rail-chevron {
+    font-size: 16px;
+    font-weight: bold;
+    text-align: center;
+}
+
+.custom-cal-collapsed-rail-label {
+    font-size: 10px;
+    font-weight: bold;
+    text-align: center;
+}
+
+.custom-cal-radar-pane {
+    padding: 16px 20px;
+    spacing: 10px;
+}
+
+.custom-cal-radar-collapse-btn {
+    padding: 3px 8px;
+    border-radius: 3px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.custom-cal-radar-info-bar {
+    spacing: 8px;
+    padding: 2px 0;
+}
+
+.custom-cal-radar-viewport {
+    border-radius: 4px;
+}
+
+.custom-cal-radar-marker {
+    background-color: #4E9A3F;
+    border: 2px solid #FFFFFF;
+    border-radius: 99px;
+}
+
+.custom-cal-radar-controls {
+    spacing: 8px;
+    padding-top: 4px;
+}
+
+.custom-cal-radar-play-btn {
+    width: 30px;
+    height: 26px;
+    border-radius: 4px;
+    font-size: 13px;
+    font-weight: bold;
+    text-align: center;
+}
+
+.custom-cal-radar-legend {
+    spacing: 8px;
+    padding-top: 2px;
+}
+
+.custom-cal-radar-swatches {
+    spacing: 3px;
+}
+
+.custom-cal-radar-swatch {
+    border-radius: 1px;
 }
 
 .custom-cal-weather-col-header {
@@ -907,7 +1047,7 @@ ${renderThemePaletteBlock("custom-cal-dark", true)}
 export function buildCustomAppletJs(settings: AppletSettings): string {
 	const safeUuid = settings.customUuid.trim() || "calendar-custom@meinapplet.org";
 	const safeName = settings.customName.trim() || "Mein Kalender-Applet";
-	const safeVersion = (settings.customVersion || "1.6.7").trim().replace(/^v/i, "");
+	const safeVersion = (settings.customVersion || "1.6.9").trim().replace(/^v/i, "");
 	const gtypeSuffix = safeUuid.replace(/[^a-zA-Z0-9]/g, "_");
 	const jumpTodayText = settings.locale === "en-US" ? "Switch to today" : "Zu heute wechseln";
 	const safeWeatherEnabled = settings.weatherEnabled !== false;
@@ -1230,6 +1370,7 @@ class CinnamonCalendarApplet extends Applet.Applet {
             // Theme & palette caches (prevents redundant St restyling & lag on every popup open)
             this._gtk3Cache = null;
             this._appliedMenuClass = null;
+            this._appliedOuterClass = null;
             this._appliedRootClass = null;
             this._appliedMainClass = null;
             this._appliedPaletteKey = null;
@@ -1330,11 +1471,30 @@ class CinnamonCalendarApplet extends Applet.Applet {
                 }
             }));
 
+            this._outerBox = new St.BoxLayout({
+                style_class: 'custom-cal-outer-box',
+                vertical: false
+            });
+            this.menu.addActor(this._outerBox);
+
             this._rootBox = new St.BoxLayout({
                 style_class: 'custom-cal-root-box',
                 vertical: true
             });
-            this.menu.addActor(this._rootBox);
+            this._outerBox.add_actor(this._rootBox);
+
+            this._radarDivider = new St.Bin({
+                style_class: 'custom-cal-pane-divider',
+                y_expand: true,
+                visible: false
+            });
+            this._radarExpanded = false;
+            this._radarView = new Weather.WeatherRadarView();
+            this._radarView.connect("toggle-requested", Lang.bind(this, (view, wantExpanded) => {
+                this._setRadarExpanded(wantExpanded);
+            }));
+            this._outerBox.add_actor(this._radarDivider);
+            this._outerBox.add_actor(this._radarView.actor);
 
             this._weatherDivider = new St.Bin({
                 style_class: 'custom-cal-pane-divider-horizontal',
@@ -1360,7 +1520,7 @@ class CinnamonCalendarApplet extends Applet.Applet {
             });
             this._mainBox.add_actor(this._accentProbe);
 
-            // Linke Spalte: EventList
+            // Linke Spalte: EventList + eingeklappte Terminleisten-Schaltfläche (wenn Wetterradar offen)
             this.event_list = this.events_manager.get_event_list();
             this.event_list.connect("launched-calendar", Lang.bind(this, () => {
                 if (this.menu && this.menu.isOpen) {
@@ -1374,6 +1534,9 @@ class CinnamonCalendarApplet extends Applet.Applet {
                 this.menu.passEvents = false;
             }));
             this._mainBox.add_actor(this.event_list.actor);
+
+            this._eventsCollapsedRail = this._buildEventsCollapsedRail();
+            this._mainBox.add_actor(this._eventsCollapsedRail);
 
             // Echte 1px Trennlinie zwischen linker Terminliste und rechtem Monatskalender
             this._paneDivider = new St.Bin({
@@ -1723,6 +1886,7 @@ class CinnamonCalendarApplet extends Applet.Applet {
         let menuClass = mode === "auto"
             ? "custom-cal-popup custom-cal-system"
             : ("custom-cal-popup " + paletteClass);
+        let outerClass = "custom-cal-outer-box " + paletteClass;
         let rootClass = "custom-cal-root-box " + paletteClass;
         let mainClass = "custom-cal-main-box " + paletteClass + (this._isStackedLayout ? " custom-cal-stacked" : "");
 
@@ -1730,6 +1894,10 @@ class CinnamonCalendarApplet extends Applet.Applet {
         if (this._appliedMenuClass !== menuClass) {
             this._appliedMenuClass = menuClass;
             this.menu.setCustomStyleClass(menuClass);
+        }
+        if (this._outerBox && this._appliedOuterClass !== outerClass) {
+            this._appliedOuterClass = outerClass;
+            this._outerBox.set_style_class_name(outerClass);
         }
         if (this._rootBox && this._appliedRootClass !== rootClass) {
             this._appliedRootClass = rootClass;
@@ -1773,6 +1941,12 @@ class CinnamonCalendarApplet extends Applet.Applet {
             if (this._jumpTodayLabel) {
                 this._jumpTodayLabel.set_style("color: " + palette.accentReadableText + ";");
             }
+            if (this._eventsRailChevron) {
+                this._eventsRailChevron.set_style("color: " + palette.accentReadableText + ";");
+            }
+            if (this._eventsRailIcon) {
+                this._eventsRailIcon.set_style("color: " + palette.accentReadableText + ";");
+            }
             if (this._calendar && typeof this._calendar.setThemePalette === "function") {
                 this._calendar.setThemePalette(palette);
             }
@@ -1782,7 +1956,80 @@ class CinnamonCalendarApplet extends Applet.Applet {
             if (this._weatherView && typeof this._weatherView.setThemePalette === "function") {
                 this._weatherView.setThemePalette(palette);
             }
+            if (this._radarView && typeof this._radarView.setThemePalette === "function") {
+                this._radarView.setThemePalette(palette);
+            }
         }
+    }
+
+    _buildEventsCollapsedRail() {
+        let rail = new St.BoxLayout({
+            style_class: "custom-cal-collapsed-rail",
+            vertical: true,
+            y_expand: true,
+            visible: false
+        });
+        let inner = new St.BoxLayout({
+            style_class: "custom-cal-collapsed-rail-inner",
+            vertical: true,
+            x_expand: true,
+            y_expand: true,
+            reactive: true,
+            track_hover: true
+        });
+        inner.connect("button-press-event", (actor, event) => {
+            if (event.get_button() === Clutter.BUTTON_PRIMARY) return Clutter.EVENT_STOP;
+            return Clutter.EVENT_PROPAGATE;
+        });
+        inner.connect("button-release-event", Lang.bind(this, (actor, event) => {
+            if (event.get_button() === Clutter.BUTTON_PRIMARY) {
+                this._setRadarExpanded(false);
+                return Clutter.EVENT_STOP;
+            }
+            return Clutter.EVENT_PROPAGATE;
+        }));
+        this._eventsRailStack = new St.BoxLayout({
+            style_class: "custom-cal-collapsed-rail-stack",
+            vertical: true
+        });
+        this._eventsRailChevron = new St.Label({
+            style_class: "custom-cal-collapsed-rail-chevron",
+            text: "›"
+        });
+        this._eventsRailStack.add(this._eventsRailChevron, { x_fill: false, x_align: St.Align.MIDDLE, y_align: St.Align.MIDDLE });
+
+        this._eventsRailIcon = new St.Icon({
+            icon_name: "x-office-calendar-symbolic",
+            icon_type: St.IconType.SYMBOLIC,
+            icon_size: 16
+        });
+        this._eventsRailStack.add(this._eventsRailIcon, { x_fill: false, x_align: St.Align.MIDDLE, y_align: St.Align.MIDDLE });
+
+        this._eventsRailLabel = new St.Label({
+            style_class: "custom-cal-collapsed-rail-label",
+            text: ${settings.locale === "en-US" ? '"E\\nV\\nE\\nN\\nT\\nS"' : '"T\\nE\\nR\\nM\\nI\\nN\\nE"'}
+        });
+        this._eventsRailStack.add(this._eventsRailLabel, { x_fill: false, x_align: St.Align.MIDDLE, y_align: St.Align.MIDDLE });
+
+        inner.add(this._eventsRailStack, {
+            expand: true,
+            x_fill: false,
+            y_fill: false,
+            x_align: St.Align.MIDDLE,
+            y_align: St.Align.MIDDLE
+        });
+        rail.add(inner, { expand: true, x_fill: true, y_fill: true });
+        return rail;
+    }
+
+    _setRadarExpanded(expanded) {
+        let next = !!expanded && (this.weather_enabled !== false);
+        if (this._radarExpanded === next) return;
+        this._radarExpanded = next;
+        if (this._radarView) {
+            this._radarView.setExpanded(next);
+        }
+        this._syncEventsPaneVisibility();
     }
 
     _applyLayoutPreset() {
@@ -1803,10 +2050,28 @@ class CinnamonCalendarApplet extends Applet.Applet {
             this._paneDivider.y_expand = true;
         }
 
-        let actors = [this.event_list.actor, this._paneDivider, this._calBox];
+        let actors = [this.event_list.actor, this._eventsCollapsedRail, this._paneDivider, this._calBox];
         for (let actor of actors) {
             if (actor && actor.get_parent() === this._mainBox) {
                 this._mainBox.remove_actor(actor);
+            }
+        }
+
+        if (this._eventsCollapsedRail) {
+            this._eventsCollapsedRail.set_style_class_name(
+                isVertical ? "custom-cal-collapsed-rail-horizontal" : "custom-cal-collapsed-rail"
+            );
+            this._eventsCollapsedRail.y_expand = !isVertical;
+            this._eventsCollapsedRail.x_expand = isVertical;
+            if (this._eventsRailStack) {
+                this._eventsRailStack.vertical = !isVertical;
+            }
+            if (this._eventsRailLabel) {
+                this._eventsRailLabel.set_text(
+                    isVertical
+                        ? ${settings.locale === "en-US" ? '"Events"' : '"Terminliste"'}
+                        : ${settings.locale === "en-US" ? '"E\\nV\\nE\\nN\\nT\\nS"' : '"T\\nE\\nR\\nM\\nI\\nN\\nE"'}
+                );
             }
         }
 
@@ -1814,14 +2079,16 @@ class CinnamonCalendarApplet extends Applet.Applet {
             this._mainBox.add_actor(this._calBox);
             this._mainBox.add_actor(this._paneDivider);
             this._mainBox.add_actor(this.event_list.actor);
+            if (this._eventsCollapsedRail) this._mainBox.add_actor(this._eventsCollapsedRail);
         } else {
             this._mainBox.add_actor(this.event_list.actor);
+            if (this._eventsCollapsedRail) this._mainBox.add_actor(this._eventsCollapsedRail);
             this._mainBox.add_actor(this._paneDivider);
             this._mainBox.add_actor(this._calBox);
         }
 
         this._applyThemeMode();
-        this._applyColumnWidths();
+        this._syncEventsPaneVisibility();
     }
 
     _onWeatherConfigChanged() {
@@ -1842,7 +2109,7 @@ class CinnamonCalendarApplet extends Applet.Applet {
         this._applyPanelWeatherLayout();
         this._updatePanelWeather();
         this._applyWeatherPopupLayout();
-        this._applyColumnWidths();
+        this._syncEventsPaneVisibility();
         this._syncSelectedDayWeather();
         this._updateClockAndDate();
     }
@@ -1850,6 +2117,9 @@ class CinnamonCalendarApplet extends Applet.Applet {
     _onWeatherUpdated(mgr, snapshot) {
         if (this._weatherView) {
             this._weatherView.render(snapshot, mgr.isLoading());
+        }
+        if (this._radarView && snapshot) {
+            this._radarView.setLocation(snapshot.latitude, snapshot.longitude, snapshot.locationName);
         }
         this._updatePanelWeather();
         this._syncSelectedDayWeather();
@@ -1907,6 +2177,15 @@ class CinnamonCalendarApplet extends Applet.Applet {
         let enabled = (this.weather_enabled !== false);
         let mode = this.weather_popup_mode || "${safeWeatherPopupMode}";
         let showPane = enabled && mode !== "hidden";
+
+        if (this._radarView && this._radarDivider) {
+            if (!enabled) {
+                this._radarExpanded = false;
+                this._radarView.setExpanded(false);
+            }
+            this._radarView.actor.visible = enabled;
+            this._radarDivider.visible = enabled;
+        }
 
         let actors = [this._weatherView.actor, this._weatherDivider, this._mainBox];
         for (let a of actors) {
@@ -1992,6 +2271,9 @@ class CinnamonCalendarApplet extends Applet.Applet {
             if (this.event_list && this.event_list.actor) {
                 this.event_list.actor.set_width(stackedWidth);
             }
+            if (this._eventsCollapsedRail) {
+                this._eventsCollapsedRail.set_width(stackedWidth);
+            }
             if (this._calBox) {
                 this._calBox.set_width(stackedWidth);
             }
@@ -2002,6 +2284,9 @@ class CinnamonCalendarApplet extends Applet.Applet {
             if (this.event_list && this.event_list.actor) {
                 this.event_list.actor.set_width(evWidth);
             }
+            if (this._eventsCollapsedRail) {
+                this._eventsCollapsedRail.set_width(36);
+            }
             if (this._calBox) {
                 this._calBox.set_width(calWidth);
             }
@@ -2010,15 +2295,21 @@ class CinnamonCalendarApplet extends Applet.Applet {
             }
         }
 
+        if (this._radarView) {
+            let radarExpandedW = Math.max(360, Math.min(540, this.events_manager.is_active() ? evWidth : 460));
+            this._radarView.setExpandedWidth(radarExpandedW);
+        }
+
         if (this._weatherView && this._weatherView.actor && this._weatherView.actor.visible) {
             let mode = this.weather_popup_mode || "${safeWeatherPopupMode}";
             if (mode === "column-left" || mode === "column-right") {
                 this._weatherView.actor.set_width(weatherColWidth);
             } else {
                 let eventsVisible = this.event_list && this.event_list.actor && this.event_list.actor.visible;
+                let eventsRailVisible = this._eventsCollapsedRail && this._eventsCollapsedRail.visible;
                 let totalMainWidth = eventsVisible
                     ? (this._isStackedLayout ? Math.max(evWidth, calWidth) : (evWidth + calWidth + 1))
-                    : calWidth;
+                    : (eventsRailVisible && !this._isStackedLayout ? (calWidth + 36 + 1) : calWidth);
                 this._weatherView.actor.set_width(totalMainWidth);
             }
         }
@@ -2130,7 +2421,11 @@ class CinnamonCalendarApplet extends Applet.Applet {
 
     _syncEventsPaneVisibility() {
         let active = this.events_manager.is_active();
-        this.event_list.actor.visible = active;
+        let collapsedByRadar = active && this._radarExpanded;
+        this.event_list.actor.visible = active && !collapsedByRadar;
+        if (this._eventsCollapsedRail) {
+            this._eventsCollapsedRail.visible = collapsedByRadar;
+        }
         if (this._paneDivider) {
             this._paneDivider.visible = active;
         }
@@ -2291,6 +2586,9 @@ class CinnamonCalendarApplet extends Applet.Applet {
         if (this._weatherManager && typeof this._weatherManager.destroy === "function") {
             this._weatherManager.destroy();
         }
+        if (this._radarView && typeof this._radarView.destroy === "function") {
+            this._radarView.destroy();
+        }
         if (this._menuVisibleGuardId > 0 && this.menu && this.menu.actor) {
             try {
                 this.menu.actor.disconnect(this._menuVisibleGuardId);
@@ -2368,6 +2666,10 @@ class CinnamonCalendarApplet extends Applet.Applet {
                         this._syncSelectedDayWeather();
                         this.events_manager.select_date(this._calendar.getSelectedDate(), false);
                     }
+                }
+            } else {
+                if (this._radarView && typeof this._radarView.pause === "function") {
+                    this._radarView.pause();
                 }
             }
         }));

@@ -1,4 +1,4 @@
-# Mein Kalender-Applet v1.6.8 (calendar-custom@meinapplet.org)
+# Mein Kalender-Applet v1.6.9 (calendar-custom@meinapplet.org)
 
 Dieses eigene Cinnamon-Applet wurde aus den Quelldateien von `calendar@cinnamon.org` (Linux Mint) erstellt und 1:1 an das Design der Vorschau angepasst.
 
@@ -8,13 +8,13 @@ Dieses eigene Cinnamon-Applet wurde aus den Quelldateien von `calendar@cinnamon.
 
 ```bash
 mkdir -p ~/.local/share/cinnamon/applets
-unzip -o calendar-custom@meinapplet.org-v1.6.8.zip -d ~/.local/share/cinnamon/applets/
+unzip -o calendar-custom@meinapplet.org-v1.6.9.zip -d ~/.local/share/cinnamon/applets/
 ```
 
-2. Öffne die **Cinnamon-Systemeinstellungen → Applets** und aktiviere **Mein Kalender-Applet** (`calendar-custom@meinapplet.org`, Version `1.6.8`).
+2. Öffne die **Cinnamon-Systemeinstellungen → Applets** und aktiviere **Mein Kalender-Applet** (`calendar-custom@meinapplet.org`, Version `1.6.9`).
 3. Bei einem Update Cinnamon mit `Alt + F2` → `r` → `Enter` neu laden, damit das neue `stylesheet.css`, `weather.js`, `icons/weather-*.svg`, `scrollFix.py` und `settings-schema.json` geladen werden.
 
-## Enthaltenes Design & Features (v1.6.8)
+## Enthaltenes Design & Features (v1.6.9)
 
 - **Eigenes Wetter-Iconset & größere Typografie:** 10 eigene mehrfarbige SVG-Wettersymbole (`icons/weather-*.svg`) für Taskleiste, Popup und Terminlisten-Kopf sowie gut lesbare Schriftgrößen im gesamten Wetterbereich.
 - **24-Stunden-Vorschau & tabellarische 5-Tage-Vorhersage:** Volle 24-Stunden-Vorhersage per Pfeiltasten (`‹`/`›`) oder Mausrad durchblätterbar; 5-Tage-Vorhersage als Tabelle mit **Heute**, **Morgen**, **Übermorgen** und vollen Wochentagsnamen (*Dienstag*, *Mittwoch*, …).

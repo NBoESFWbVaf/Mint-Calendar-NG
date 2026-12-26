@@ -130,6 +130,13 @@ export const WeatherPane: React.FC<WeatherPaneProps> = ({ weather, settings, sel
 										"%"
 									]
 								}),
+								current.pressureHpa !== null && /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+									"aria-hidden": "true",
+									children: "·"
+								}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+									className: "font-mono text-xs",
+									children: [isDe ? "Luftdruck" : "Pressure", " ", current.pressureHpa, " hPa"]
+								})] }),
 								todayDaily?.sunrise && todayDaily?.sunset && /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 									"aria-hidden": "true",
 									children: "·"
@@ -301,8 +308,8 @@ export const WeatherPane: React.FC<WeatherPaneProps> = ({ weather, settings, sel
 										children: formatShortTemperature(item.temperatureC, settings.weatherTempUnit)
 									}),
 									/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-										className: "text-[11px] font-mono tabular-nums text-sky-600 dark:text-sky-400 h-3.5 leading-tight",
-										children: item.precipProb > 0 ? `${item.precipProb}%` : ""
+										className: `text-[11px] font-mono tabular-nums h-3.5 leading-tight ${item.precipProb > 0 ? "text-sky-600 dark:text-sky-400 font-medium" : "text-neutral-400 dark:text-neutral-500"}`,
+										children: `${item.precipProb}%`
 									})
 								]
 							}, item.isoTime))
@@ -361,19 +368,16 @@ export const WeatherPane: React.FC<WeatherPaneProps> = ({ weather, settings, sel
 						className: "font-display text-[32px] font-semibold tabular-nums text-neutral-900 dark:text-neutral-100 leading-none",
 						children: formatTemperature(current.temperatureC, settings.weatherTempUnit)
 					})]
-				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 					className: "text-right text-[13px] text-neutral-600 dark:text-neutral-400 tabular-nums",
-					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [
+					children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [
 						isDe ? "Gefühlt" : "Feels",
 						" ",
 						/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 							className: "font-semibold text-neutral-800 dark:text-neutral-200",
 							children: formatTemperature(current.feelsLikeC, settings.weatherTempUnit)
 						})
-					] }), current.pressureHpa !== null && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "mt-0.5 font-mono text-xs",
-						children: [current.pressureHpa, " hPa"]
-					})]
+					] })
 				})]
 			}),
 			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
@@ -395,6 +399,13 @@ export const WeatherPane: React.FC<WeatherPaneProps> = ({ weather, settings, sel
 						children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: isDe ? "Luftfeuchtigkeit" : "Humidity" }), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 							className: "font-mono text-neutral-800 dark:text-neutral-200",
 							children: [current.humidity, "%"]
+						})]
+					}),
+					current.pressureHpa !== null && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "flex items-center justify-between gap-2 text-neutral-500 dark:text-neutral-400",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: isDe ? "Luftdruck" : "Pressure" }), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+							className: "font-mono text-neutral-800 dark:text-neutral-200",
+							children: [current.pressureHpa, " hPa"]
 						})]
 					}),
 					todayDaily?.sunrise && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
@@ -476,8 +487,8 @@ export const WeatherPane: React.FC<WeatherPaneProps> = ({ weather, settings, sel
 								children: formatShortTemperature(item.temperatureC, settings.weatherTempUnit)
 							}),
 							/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-								className: "text-[11px] font-mono tabular-nums text-sky-600 dark:text-sky-400 h-3.5 leading-tight",
-								children: item.precipProb > 0 ? `${item.precipProb}%` : ""
+								className: `text-[11px] font-mono tabular-nums h-3.5 leading-tight ${item.precipProb > 0 ? "text-sky-600 dark:text-sky-400 font-medium" : "text-neutral-400 dark:text-neutral-500"}`,
+								children: `${item.precipProb}%`
 							})
 						]
 					}, item.isoTime))
