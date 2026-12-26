@@ -1,5 +1,5 @@
 // -*- mode: js; js-indent-level: 4; indent-tabs-mode: nil -*-
-// Integriertes Wetter-Modul (inspiriert von weather@mockturtl) — Version 1.6.7
+// Integriertes Wetter-Modul (inspiriert von weather@mockturtl) — Version 1.6.8
 // Asynchron via LibSoup 3 / LibSoup 2.4 (mit curl-Fallback), Open-Meteo & DWD/Bright Sky (ohne API-Key)
 // Eigenes SVG-Iconset (icons/weather-*.svg), 24h-Stundenvorschau & tabellarische 5-Tage-Vorhersage
 
@@ -21,7 +21,7 @@ try {
 
 const IS_DE = true;
 const APPLET_UUID = "calendar-custom@meinapplet.org";
-const USER_AGENT = "CinnamonCalendarWeatherApplet/1.6.7";
+const USER_AGENT = "CinnamonCalendarWeatherApplet/1.6.8";
 
 const _Me = (imports.ui.extension && typeof imports.ui.extension.getCurrentExtension === "function")
     ? imports.ui.extension.getCurrentExtension()
@@ -79,6 +79,130 @@ function createWeatherIcon(iconKey, fallbackSymbolic, size, extraProps) {
         props.icon_type = St.IconType.SYMBOLIC;
     }
     return new St.Icon(props);
+}
+
+let _moonGIconCache = {};
+
+function _getCustomMoonGIcon(visualKind) {
+    if (!visualKind) return null;
+    if (Object.prototype.hasOwnProperty.call(_moonGIconCache, visualKind)) {
+        return _moonGIconCache[visualKind];
+    }
+    try {
+        let svgPath = GLib.build_filenamev([APPLET_PATH, "icons", "moon-" + visualKind + ".svg"]);
+        if (GLib.file_test(svgPath, GLib.FileTest.IS_REGULAR)) {
+            let gicon = Gio.icon_new_for_string(svgPath);
+            _moonGIconCache[visualKind] = gicon;
+            return gicon;
+        }
+    } catch (e) {}
+    _moonGIconCache[visualKind] = null;
+    return null;
+}
+
+function createMoonPhaseIcon(visualKind, size) {
+    let props = { icon_size: size || 16 };
+    let gicon = _getCustomMoonGIcon(visualKind);
+    if (gicon) {
+        props.gicon = gicon;
+        props.icon_type = St.IconType.FULLCOLOR;
+    } else {
+        props.icon_name = "weather-clear-night-symbolic";
+        props.icon_type = St.IconType.SYMBOLIC;
+    }
+    return new St.Icon(props);
+}
+
+const _MOON_SOUTH_MIRROR = {
+    "new-moon": "new-moon",
+    "waxing-crescent": "waning-crescent",
+    "first-quarter": "last-quarter",
+    "waxing-gibbous": "waning-gibbous",
+    "full-moon": "full-moon",
+    "waning-gibbous": "waxing-gibbous",
+    "last-quarter": "first-quarter",
+    "waning-crescent": "waxing-crescent"
+};
+
+function calculateMoonPhase(dateKey, latitude, longitude) {
+    let safeLat = (typeof latitude === "number" && isFinite(latitude)) ? latitude : 52.52;
+    let safeLon = (typeof longitude === "number" && isFinite(longitude)) ? longitude : 13.405;
+    let isSouth = safeLat < 0;
+
+    let now = new Date();
+    let todayKey = _toDateKey(now);
+    let evalUtcMs = now.getTime();
+    if (dateKey && dateKey !== todayKey) {
+        let parts = String(dateKey).split("-");
+        if (parts.length === 3) {
+            let y = parseInt(parts[0], 10);
+            let m = parseInt(parts[1], 10);
+            let d = parseInt(parts[2], 10);
+            if (isFinite(y) && isFinite(m) && isFinite(d)) {
+                let localEveningUtcHour = 21 - (safeLon / 15);
+                evalUtcMs = Date.UTC(y, m - 1, d, 0, 0, 0) + localEveningUtcHour * 3600000;
+            }
+        }
+    }
+
+    let jd = evalUtcMs / 86400000 + 2440587.5;
+    let T = (jd - 2451545.0) / 36525.0;
+    let T2 = T * T;
+    let T3 = T2 * T;
+    let T4 = T3 * T;
+    let R = Math.PI / 180;
+
+    let D = 297.8501921 + 445267.1114034 * T - 0.0018819 * T2 + T3 / 545868 - T4 / 113065000;
+    let M = 357.5291092 + 35999.0502909 * T - 0.0001536 * T2 + T3 / 24490000;
+    let Mp = 134.9633964 + 477198.8675055 * T + 0.0087414 * T2 + T3 / 69699 - T4 / 14712000;
+
+    let elongDeg = D
+        + 6.289 * Math.sin(Mp * R)
+        - 2.100 * Math.sin(M * R)
+        + 1.274 * Math.sin((2 * D - Mp) * R)
+        + 0.658 * Math.sin(2 * D * R)
+        - 0.214 * Math.sin(2 * Mp * R)
+        - 0.110 * Math.sin(D * R);
+    elongDeg = ((elongDeg % 360) + 360) % 360;
+
+    let illumination = Math.round(((1 - Math.cos(elongDeg * R)) / 2) * 100);
+    let kind = "full-moon";
+    let label = IS_DE ? "Vollmond" : "Full Moon";
+
+    if (elongDeg < 7 || elongDeg >= 353) {
+        kind = "new-moon";
+        label = IS_DE ? "Neumond" : "New Moon";
+    } else if (elongDeg < 83) {
+        kind = "waxing-crescent";
+        label = IS_DE ? "Zunehmende Sichel" : "Waxing Crescent";
+    } else if (elongDeg < 97) {
+        kind = "first-quarter";
+        label = IS_DE ? "Zunehmender Halbmond" : "First Quarter";
+    } else if (elongDeg < 173) {
+        kind = "waxing-gibbous";
+        label = IS_DE ? "Zunehmender Mond" : "Waxing Gibbous";
+    } else if (elongDeg < 187) {
+        kind = "full-moon";
+        label = IS_DE ? "Vollmond" : "Full Moon";
+    } else if (elongDeg < 263) {
+        kind = "waning-gibbous";
+        label = IS_DE ? "Abnehmender Mond" : "Waning Gibbous";
+    } else if (elongDeg < 277) {
+        kind = "last-quarter";
+        label = IS_DE ? "Abnehmender Halbmond" : "Last Quarter";
+    } else {
+        kind = "waning-crescent";
+        label = IS_DE ? "Abnehmende Sichel" : "Waning Crescent";
+    }
+
+    let visualKind = isSouth ? (_MOON_SOUTH_MIRROR[kind] || kind) : kind;
+    return {
+        kind: kind,
+        visualKind: visualKind,
+        label: label,
+        illumination: illumination,
+        hemisphere: isSouth ? "south" : "north"
+    };
 }
 
 function _decodeBytes(bytes) {
@@ -665,6 +789,8 @@ var WeatherManager = class WeatherManager {
         return {
             provider: this._config.provider,
             locationName: coords.name,
+            latitude: coords.lat,
+            longitude: coords.lon,
             updatedAt: Date.now(),
             current: {
                 temperatureC: cur.temperature_2m,
@@ -1175,6 +1301,8 @@ var WeatherView = class WeatherView {
         if (todayDaily && todayDaily.sunrise && todayDaily.sunset) {
             metaParts.push("☀ " + todayDaily.sunrise + "/" + todayDaily.sunset);
         }
+        let bannerMoon = calculateMoonPhase(this._selectedDateKey, snapshot.latitude, snapshot.longitude);
+        metaParts.push(bannerMoon.label + " (" + bannerMoon.illumination + "%)");
         let metaLabel = new St.Label({
             style_class: "custom-cal-weather-meta",
             text: metaParts.join(" · ")
@@ -1325,6 +1453,41 @@ var WeatherView = class WeatherView {
         if (todayDaily && todayDaily.sunset) {
             addMetric(IS_DE ? "Sonnenuntergang" : "Sunset", todayDaily.sunset);
         }
+        let moon = calculateMoonPhase(this._selectedDateKey, snapshot.latitude, snapshot.longitude);
+        let moonRow = new St.BoxLayout({ vertical: false, x_expand: true });
+        moonRow.add(new St.Label({
+            style_class: "custom-cal-weather-meta",
+            text: IS_DE ? "Mondphase" : "Moon phase"
+        }), { expand: true, x_fill: true, y_align: St.Align.MIDDLE });
+        let moonValBox = new St.BoxLayout({
+            style_class: "custom-cal-weather-moon-value",
+            vertical: false
+        });
+        moonValBox.add(createMoonPhaseIcon(moon.visualKind, 16), {
+            y_fill: false,
+            y_align: St.Align.MIDDLE
+        });
+        let moonNameLbl = new St.Label({
+            style_class: "custom-cal-weather-moon-name",
+            text: moon.label
+        });
+        moonNameLbl.get_clutter_text().ellipsize = Pango.EllipsizeMode.END;
+        moonValBox.add(moonNameLbl, {
+            y_fill: false,
+            y_align: St.Align.MIDDLE
+        });
+        moonValBox.add(new St.Label({
+            style_class: "custom-cal-weather-moon-pct",
+            text: "(" + moon.illumination + "%)"
+        }), {
+            y_fill: false,
+            y_align: St.Align.MIDDLE
+        });
+        moonRow.add(moonValBox, {
+            y_fill: false,
+            y_align: St.Align.MIDDLE
+        });
+        metricsBox.add_actor(moonRow);
         this.actor.add_actor(metricsBox);
 
         // 24-hour navigable strip (6 visible per page, ‹ / › + mouse wheel)

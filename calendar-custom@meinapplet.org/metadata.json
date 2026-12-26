@@ -1,7 +1,7 @@
 {
   "uuid": "calendar-custom@meinapplet.org",
   "name": "Mein Kalender-Applet",
-  "version": "1.6.7",
+  "version": "1.6.8",
   "description": "Eigenes Cinnamon-Kalender-Applet mit integriertem Wetter auf Basis von calendar@cinnamon.org",
   "icon": "gnome-calendar",
   "max-instances": -1

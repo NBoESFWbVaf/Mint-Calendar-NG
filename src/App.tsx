@@ -13,10 +13,15 @@ import { toDateKey } from './utils/strftime';
 import { buildFallbackWeather, fetchLiveWeather, loadCachedWeather } from './utils/weatherService';
 import { buildCustomAppletFiles, createZipBlob, getExportZipFilename, triggerFileDownload } from './utils/zipExport';
 
-var SETTINGS_STORAGE_KEY = "cinnamon_calendar_applet_settings_v167";
+var SETTINGS_STORAGE_KEY = "cinnamon_calendar_applet_settings_v168";
 var EVENTS_STORAGE_KEY = "cinnamon_calendar_applet_events_v1";
-var RELEASES_STORAGE_KEY = "cinnamon_calendar_applet_releases_v167";
+var RELEASES_STORAGE_KEY = "cinnamon_calendar_applet_releases_v168";
 var DEFAULT_RELEASES = [
+	{
+		version: "1.6.8",
+		date: (/* @__PURE__ */ new Date()).toISOString().slice(0, 10),
+		notes: "Ortsabhängige Mondphasen-Anzeige (alle 8 Phasen: Neumond, Zunehmende Sichel, Zunehmender Halbmond/Erstes Viertel, Zunehmender Mond, Vollmond, Abnehmender Mond, Abnehmender Halbmond/Letztes Viertel, Abnehmende Sichel) direkt unterhalb von Sonnenuntergang ergänzt – inkl. astronomischer Berechnung nach Jean Meeus, automatischer Nord-/Südhalbkugel-Ausrichtung und 8 eigenen Mondphasen-SVG-Icons für Vorschau und Cinnamon."
+	},
 	{
 		version: "1.6.7",
 		date: (/* @__PURE__ */ new Date()).toISOString().slice(0, 10),
@@ -155,7 +160,7 @@ function loadSettings() {
 			...DEFAULT_SETTINGS,
 			...JSON.parse(raw)
 		};
-		const prevRaw = localStorage.getItem("cinnamon_calendar_applet_settings_v166") || localStorage.getItem("cinnamon_calendar_applet_settings_v165") || localStorage.getItem("cinnamon_calendar_applet_settings_v164");
+		const prevRaw = localStorage.getItem("cinnamon_calendar_applet_settings_v167") || localStorage.getItem("cinnamon_calendar_applet_settings_v166") || localStorage.getItem("cinnamon_calendar_applet_settings_v165") || localStorage.getItem("cinnamon_calendar_applet_settings_v164");
 		if (prevRaw) {
 			const prev = JSON.parse(prevRaw);
 			return {

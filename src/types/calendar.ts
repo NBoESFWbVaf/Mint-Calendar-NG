@@ -190,7 +190,7 @@ export const DEFAULT_SETTINGS: AppletSettings = {
   weatherRefreshMinutes: 20,
   customUuid: 'calendar-custom@meinapplet.org',
   customName: 'Mein Kalender-Applet',
-  customVersion: '1.6.7',
+  customVersion: '1.6.8',
   customDescription: 'Eigenes Cinnamon-Kalender-Applet mit integriertem Wetter auf Basis von calendar@cinnamon.org',
   customIcon: 'gnome-calendar',
   cinnamonCompatMode: true,

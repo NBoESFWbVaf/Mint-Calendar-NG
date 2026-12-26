@@ -1,4 +1,4 @@
-/* Mein Kalender-Applet (calendar-custom@meinapplet.org) — v1.6.7
+/* Mein Kalender-Applet (calendar-custom@meinapplet.org) — v1.6.8
  * Dual-Theme Stylesheet (System / Hell / Dunkel, übernimmt Eckenradius & Farben des aktiven Themes)
  */
 
@@ -380,6 +380,20 @@
     font-size: 13px;
 }
 
+.custom-cal-weather-moon-value {
+    spacing: 6px;
+}
+
+.custom-cal-weather-moon-name {
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.custom-cal-weather-moon-pct {
+    font-family: "JetBrains Mono", "Liberation Mono", "Noto Sans Mono", "Ubuntu Mono", monospace;
+    font-size: 12px;
+}
+
 .custom-cal-weather-ctrl-row {
     spacing: 6px;
 }
@@ -753,6 +767,7 @@
 .custom-cal-light .custom-cal-weather-strip-temp,
 .custom-cal-light .custom-cal-weather-day-name,
 .custom-cal-light .custom-cal-weather-day-temps,
+.custom-cal-light .custom-cal-weather-moon-name,
 .custom-cal-light .custom-cal-events-day-weather-temps {
     color: #1E1E1E;
 }
@@ -760,6 +775,7 @@
 .custom-cal-light .custom-cal-weather-condition,
 .custom-cal-light .custom-cal-weather-meta,
 .custom-cal-light .custom-cal-weather-meta-mono,
+.custom-cal-light .custom-cal-weather-moon-pct,
 .custom-cal-light .custom-cal-weather-strip-label,
 .custom-cal-light .custom-cal-weather-section-title,
 .custom-cal-light .custom-cal-weather-day-cond,
@@ -1046,6 +1062,7 @@
 .custom-cal-dark .custom-cal-weather-strip-temp,
 .custom-cal-dark .custom-cal-weather-day-name,
 .custom-cal-dark .custom-cal-weather-day-temps,
+.custom-cal-dark .custom-cal-weather-moon-name,
 .custom-cal-dark .custom-cal-events-day-weather-temps {
     color: #F0F0F0;
 }
@@ -1053,6 +1070,7 @@
 .custom-cal-dark .custom-cal-weather-condition,
 .custom-cal-dark .custom-cal-weather-meta,
 .custom-cal-dark .custom-cal-weather-meta-mono,
+.custom-cal-dark .custom-cal-weather-moon-pct,
 .custom-cal-dark .custom-cal-weather-strip-label,
 .custom-cal-dark .custom-cal-weather-section-title,
 .custom-cal-dark .custom-cal-weather-day-cond,

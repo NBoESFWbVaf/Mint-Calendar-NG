@@ -4,6 +4,8 @@ import { ChevronLeft, ChevronRight, Droplets, RefreshCw, Sunrise, Sunset, Triang
 import { AppletSettings, WeatherSnapshot } from '../types/calendar';
 import { formatShortTemperature, formatTemperature, formatWindDirection, formatWindSpeed } from '../utils/weatherService';
 import { toDateKey } from '../utils/strftime';
+import { getMoonPhaseForLocation } from '../utils/moonPhase';
+import { MoonPhaseIcon } from './MoonPhaseIcon';
 import { WeatherIcon } from './WeatherIcon';
 
 export interface WeatherPaneProps {
@@ -26,6 +28,16 @@ export const WeatherPane: React.FC<WeatherPaneProps> = ({ weather, settings, sel
 	const todayDaily = weather.daily[0] || null;
 	const hourlyList = weather.hourly.slice(0, 24);
 	const dailyPreview = weather.daily.slice(0, 5);
+	const moonPhase = import_react.useMemo(
+		() => getMoonPhaseForLocation(selectedDate, weather.latitude, weather.longitude),
+		[selectedDate, weather.latitude, weather.longitude]
+	);
+	const moonLabel = isDe ? moonPhase.labelDe : moonPhase.labelEn;
+	const moonSub = isDe ? moonPhase.subtitleDe : moonPhase.subtitleEn;
+	const moonHemisphere = isDe
+		? (moonPhase.hemisphere === "south" ? "Südhalbkugel" : "Nordhalbkugel")
+		: (moonPhase.hemisphere === "south" ? "Southern Hemisphere" : "Northern Hemisphere");
+	const moonTooltip = `${moonLabel}${moonSub ? ` (${moonSub})` : ""} · ${moonPhase.illumination}% · ${moonHemisphere} — ${isDe ? moonPhase.descriptionDe : moonPhase.descriptionEn}`;
 	const formatDayLabel = (dateKey: string, idx: number) => {
 		if (idx === 0) return isDe ? "Heute" : "Today";
 		if (idx === 1) return isDe ? "Morgen" : "Tomorrow";
@@ -139,7 +151,26 @@ export const WeatherPane: React.FC<WeatherPaneProps> = ({ weather, settings, sel
 										}),
 										todayDaily.sunset
 									]
-								})] })
+								})] }),
+								/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+									"aria-hidden": "true",
+									children: "·"
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+									title: moonTooltip,
+									className: "inline-flex items-center gap-1.5",
+									children: [
+										/* @__PURE__ */ import_jsx_runtime.jsx(MoonPhaseIcon, {
+											kind: moonPhase.visualKind,
+											className: "w-4 h-4 shrink-0"
+										}),
+										/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: moonLabel }),
+										/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+											className: "text-xs text-neutral-500 dark:text-neutral-400",
+											children: ["(", moonPhase.illumination, "%)"]
+										})
+									]
+								})
 							]
 						})]
 					})]
@@ -378,6 +409,26 @@ export const WeatherPane: React.FC<WeatherPaneProps> = ({ weather, settings, sel
 						children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: isDe ? "Sonnenuntergang" : "Sunset" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 							className: "font-mono text-neutral-800 dark:text-neutral-200",
 							children: todayDaily.sunset
+						})]
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						title: moonTooltip,
+						className: "flex items-center justify-between gap-2 text-neutral-500 dark:text-neutral-400",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+							className: "shrink-0",
+							children: isDe ? "Mondphase" : "Moon phase"
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+							className: "inline-flex items-center gap-1.5 text-neutral-800 dark:text-neutral-200 whitespace-nowrap min-w-0",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(MoonPhaseIcon, {
+								kind: moonPhase.visualKind,
+								className: "w-4 h-4 shrink-0"
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+								className: "truncate font-medium",
+								children: moonLabel
+							}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+								className: "font-mono text-xs text-neutral-500 dark:text-neutral-400 shrink-0",
+								children: ["(", moonPhase.illumination, "%)"]
+							})]
 						})]
 					})
 				]

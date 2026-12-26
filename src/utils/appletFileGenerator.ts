@@ -1,6 +1,7 @@
 import { AppletSettings, ReleaseEntry } from '../types/calendar';
 import { buildCinnamonStylesheet, buildCustomAppletJs, buildCustomCalendarJs, patchEventViewJs } from './cinnamonTemplateBuilder';
 import { buildCustomWeatherJs } from './cinnamonWeatherBuilder';
+import { MOON_PHASE_ASSETS } from './moonPhase';
 import { WEATHER_ICON_ASSETS } from './weatherIcons';
 
 export interface RawUpstreamFiles {
@@ -590,7 +591,7 @@ unzip -o ${getExportZipFilename(settings)} -d ~/.local/share/cinnamon/applets/
 			originalContent: customWeatherJs,
 			customized: true,
 			language: "javascript",
-			description: "Asynchrones Wetter-Modul (Soup 3/2.4 + curl, eigenes Iconset, 24h-Vorschau, 5-Tage-Tabelle)"
+			description: "Asynchrones Wetter-Modul (Soup 3/2.4 + curl, eigenes Iconset, ortsabhängige Mondphasen, 24h-Vorschau, 5-Tage-Tabelle)"
 		},
 		...WEATHER_ICON_ASSETS.map((asset) => ({
 			name: asset.filename,
@@ -599,6 +600,14 @@ unzip -o ${getExportZipFilename(settings)} -d ~/.local/share/cinnamon/applets/
 			customized: true,
 			language: "svg" as const,
 			description: `Eigenes Wetter-SVG-Icon: ${asset.labelDe}`
+		})),
+		...MOON_PHASE_ASSETS.map((asset) => ({
+			name: asset.filename,
+			content: asset.svg,
+			originalContent: asset.svg,
+			customized: true,
+			language: "svg" as const,
+			description: `Mondphasen-SVG-Icon: ${asset.labelDe}`
 		})),
 		{
 			name: "CHANGELOG.md",

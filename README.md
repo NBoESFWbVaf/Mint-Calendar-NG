@@ -22,5 +22,5 @@ Anschließend:
 ## Funktionen
 
 - **Kalender & Terminliste:** Monatskalender mit Kalenderwochen, Terminpunkten, relativen Datumsangaben (*Heute*, *Morgen*, *Übermorgen*, *Gestern*, *Vorgestern*), Termin-Zähler, „+ Termin“-Schaltfläche und direktem Start der Kalender-App (Clockenstein, GNOME Kalender, Evolution, Thunderbird).
-- **Integriertes Wetter:** Kombinierte Taskleisten-Anzeige (links oder rechts vom Datum), 3. Wetter-Spalte oder Vollbreiten-Banner, 24-Stunden-Vorschau, tabellarische 5-Tage-Vorhersage sowie tagesaktuelle Prognose direkt im Terminlisten-Kopf.
+- **Integriertes Wetter & Mondphasen:** Kombinierte Taskleisten-Anzeige (links oder rechts vom Datum), 3. Wetter-Spalte oder Vollbreiten-Banner, 24-Stunden-Vorschau, tabellarische 5-Tage-Vorhersage, ortsabhängige 8-Phasen-Mondanzeige unterhalb von Sonnenuntergang (mit Nord-/Südhalbkugel-Ausrichtung & eigenem SVG-Iconset) sowie tagesaktuelle Prognose direkt im Terminlisten-Kopf.
 - **System-Farbschema & Einstellungen:** Übernimmt automatisch System-Akzentfarbe und Hell-/Dunkel-Modus des aktiven Linux-Mint-Themes; übersichtliche Einstellungen in 3 Reitern (*Allgemein*, *Datum & Kürzel*, *Wetter*) inkl. Scroll-Fix für Linux Mint 22.3+.

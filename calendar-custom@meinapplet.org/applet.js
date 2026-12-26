@@ -1,4 +1,4 @@
-// Mein Kalender-Applet (calendar-custom@meinapplet.org) — Version 1.6.7
+// Mein Kalender-Applet (calendar-custom@meinapplet.org) — Version 1.6.8
 // 1:1 angepasstes Cinnamon-Kalender-Applet mit GTK3-Systemfarben, integriertem Wetter & verzögerungsfreiem Öffnen
 
 const Applet = imports.ui.applet;

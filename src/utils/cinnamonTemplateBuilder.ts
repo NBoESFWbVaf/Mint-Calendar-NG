@@ -222,6 +222,7 @@ function renderThemePaletteBlock(prefix: string, isDark: boolean): string {
 .${prefix} .custom-cal-weather-strip-temp,
 .${prefix} .custom-cal-weather-day-name,
 .${prefix} .custom-cal-weather-day-temps,
+.${prefix} .custom-cal-weather-moon-name,
 .${prefix} .custom-cal-events-day-weather-temps {
     color: ${textPrimary};
 }
@@ -229,6 +230,7 @@ function renderThemePaletteBlock(prefix: string, isDark: boolean): string {
 .${prefix} .custom-cal-weather-condition,
 .${prefix} .custom-cal-weather-meta,
 .${prefix} .custom-cal-weather-meta-mono,
+.${prefix} .custom-cal-weather-moon-pct,
 .${prefix} .custom-cal-weather-strip-label,
 .${prefix} .custom-cal-weather-section-title,
 .${prefix} .custom-cal-weather-day-cond,
@@ -699,6 +701,20 @@ export function buildCinnamonStylesheet(settings: AppletSettings): string {
 .custom-cal-weather-meta-mono {
     font-family: "JetBrains Mono", "Liberation Mono", "Noto Sans Mono", "Ubuntu Mono", monospace;
     font-size: 13px;
+}
+
+.custom-cal-weather-moon-value {
+    spacing: 6px;
+}
+
+.custom-cal-weather-moon-name {
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.custom-cal-weather-moon-pct {
+    font-family: "JetBrains Mono", "Liberation Mono", "Noto Sans Mono", "Ubuntu Mono", monospace;
+    font-size: 12px;
 }
 
 .custom-cal-weather-ctrl-row {
